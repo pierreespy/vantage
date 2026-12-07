@@ -77,6 +77,7 @@ export function ProfilesProvider({ children }: { children: React.ReactNode }) {
         sector: known?.sector || null,
         stage: fallbackStage,
         lastRound: null,
+        linkedin: null,
       };
     },
     [byKey, discoveredStartups, stageOf]

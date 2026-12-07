@@ -5,7 +5,7 @@
  * Rendue une seule fois par <ProfilesProvider>.
  */
 import React, { useEffect, useState } from 'react';
-import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useSettings } from '@/state/settings';
 import { useSheetDrag } from '@/lib/useSheetDrag';
@@ -95,6 +95,25 @@ export function StartupProfileSheet({ profile, onClose }: { profile: StartupProf
               <Text style={[styles.value, !value && styles.unknown]}>{value ?? t.profile.unknown}</Text>
             </View>
           ))}
+          <View style={[styles.row, styles.rowDivided, { alignItems: 'center' }]}>
+            <Text style={styles.label}>{t.profile.linkedin}</Text>
+            {shown?.linkedin ? (
+              <PressableScale
+                onPress={() => {
+                  // Lien https : ouvre l'app LinkedIn si elle est installée, sinon Safari.
+                  if (shown.linkedin) Linking.openURL(shown.linkedin).catch(() => {});
+                }}
+                activeScale={0.92}
+                accessibilityRole="link"
+                accessibilityLabel={t.profile.openLinkedinLabel(shown.name)}
+                style={styles.liPill}
+              >
+                <Text style={styles.liText}>in  {t.profile.openLinkedin}</Text>
+              </PressableScale>
+            ) : (
+              <Text style={[styles.value, styles.unknown]}>{t.profile.unknown}</Text>
+            )}
+          </View>
           {shown?.updatedAt ? <Text style={styles.updated}>{t.profile.updated(shown.updatedAt)}</Text> : null}
         </Animated.View>
       </View>
@@ -138,5 +157,20 @@ const styles = StyleSheet.create({
   },
   value: { flex: 1, textAlign: 'right', fontFamily: fonts.serif, fontSize: 15, color: colors.ink },
   unknown: { fontFamily: fonts.serifItalic, color: colors.ink50 },
+  liPill: {
+    borderWidth: 1,
+    borderColor: border.accentStrong,
+    backgroundColor: glass.accentFill,
+    borderRadius: 100,
+    paddingHorizontal: 14,
+    paddingVertical: 6,
+  },
+  liText: {
+    fontFamily: fonts.archivoBold,
+    fontSize: 11,
+    letterSpacing: 0.6,
+    textTransform: 'uppercase',
+    color: colors.accent,
+  },
   updated: { fontFamily: fonts.serifItalic, fontSize: 12, color: colors.ink50, marginTop: 14 },
 });

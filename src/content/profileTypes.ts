@@ -18,6 +18,8 @@ export type StartupProfile = {
   sector: string | null;
   stage: string | null;
   lastRound: LastRound | null;
+  /** Page entreprise LinkedIn vérifiée par la routine, sinon null. */
+  linkedin: string | null;
   /** AAAA-MM-JJ, absent sur une fiche provisoire construite depuis l'édition. */
   updatedAt?: string;
 };
@@ -43,6 +45,7 @@ export function parseProfiles(data: unknown): StartupProfile[] | null {
         lr && typeof lr === 'object'
           ? { round: str(lr.round), amount: str(lr.amount), date: str(lr.date), lead: str(lr.lead) }
           : null,
+      linkedin: /^https:\/\/(www\.)?linkedin\.com\/company\//i.test(String(r.linkedin ?? '')) ? String(r.linkedin) : null,
       updatedAt: str(r.updatedAt) ?? undefined,
     });
   }
