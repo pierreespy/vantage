@@ -40,6 +40,21 @@ export function ProfileButton({ name, onPress, size = 18 }: { name: string; onPr
   );
 }
 
+/** Ouvre la page entreprise : d'abord dans l'app LinkedIn (linkedin://company/<slug>,
+ *  schéma déjà déclaré dans app.json), sinon le lien https (universal link, puis Safari). */
+async function openLinkedInCompany(url: string) {
+  const slug = url.match(/linkedin\.com\/company\/([^/?#]+)/i)?.[1];
+  if (slug) {
+    try {
+      await Linking.openURL(`linkedin://company/${slug}`);
+      return;
+    } catch {
+      // app absente
+    }
+  }
+  Linking.openURL(url).catch(() => {});
+}
+
 function formatRound(r: StartupProfile['lastRound'], led: (l: string) => string): string | null {
   if (!r) return null;
   const date = r.date && /^\d{4}-\d{2}/.test(r.date) ? `${r.date.slice(5, 7)}/${r.date.slice(0, 4)}` : null;
@@ -100,8 +115,7 @@ export function StartupProfileSheet({ profile, onClose }: { profile: StartupProf
             {shown?.linkedin ? (
               <PressableScale
                 onPress={() => {
-                  // Lien https : ouvre l'app LinkedIn si elle est installée, sinon Safari.
-                  if (shown.linkedin) Linking.openURL(shown.linkedin).catch(() => {});
+                  if (shown.linkedin) openLinkedInCompany(shown.linkedin);
                 }}
                 activeScale={0.92}
                 accessibilityRole="link"
