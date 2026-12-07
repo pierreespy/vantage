@@ -68,6 +68,7 @@ function FitList({ title, hint, items, empty }: { title: string; hint?: string; 
             <View style={styles.fitLine}>
               <Text style={styles.fitFund} numberOfLines={2}>
                 {f.fund}
+                {f.vehicle ? <Text style={styles.fitVehicle}>{` · ${f.vehicle}`}</Text> : null}
               </Text>
               <Text style={styles.fitScore}>{f.score} %</Text>
             </View>
@@ -238,6 +239,7 @@ const styles = StyleSheet.create({
   fitRow: { paddingVertical: 8 },
   fitLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
   fitFund: { flex: 1, fontFamily: fonts.serifBold, fontSize: 15, color: colors.ink },
+  fitVehicle: { fontFamily: fonts.serif, color: colors.ink60 },
   fitScore: { fontFamily: fonts.mono, fontSize: 13, color: colors.accent },
   fitBarTrack: { height: 3, backgroundColor: border.light, borderRadius: 2, marginTop: 6 },
   fitBarFill: { height: 3, backgroundColor: colors.accent, borderRadius: 2 },
