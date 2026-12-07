@@ -12,7 +12,14 @@ export type LastRound = {
 };
 
 /** Un fonds du Fit fonds : gestionnaire, meilleur véhicule, score 0-100, justification. */
-export type FitItem = { fund: string; vehicle: string | null; score: number; why: string | null };
+export type FitItem = {
+  fund: string;
+  vehicle: string | null;
+  score: number;
+  /** Le fonds a déjà investi dans la startup. */
+  invested: boolean;
+  why: string | null;
+};
 /** `today` : le fonds peut investir maintenant ; `watch` : bonne thèse mais trop tôt. */
 export type Fit = { today: FitItem[]; watch: FitItem[] };
 
@@ -39,6 +46,7 @@ function parseFitList(v: unknown): FitItem[] {
     .map((x) => ({
       fund: x.fund as string,
       vehicle: typeof x.vehicle === 'string' ? x.vehicle : null,
+      invested: x.invested === true,
       score: Math.max(0, Math.min(100, Math.round(x.score as number))),
       why: typeof x.why === 'string' ? x.why : null,
     }))

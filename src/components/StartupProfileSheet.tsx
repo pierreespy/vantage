@@ -56,6 +56,7 @@ async function openLinkedInCompany(url: string) {
 }
 
 function FitList({ title, hint, items, empty }: { title: string; hint?: string; items: FitItem[]; empty: string }) {
+  const { t } = useSettings();
   return (
     <View style={styles.fitBlock}>
       <Text style={styles.label}>{title}</Text>
@@ -72,6 +73,11 @@ function FitList({ title, hint, items, empty }: { title: string; hint?: string; 
               </Text>
               <Text style={styles.fitScore}>{f.score} %</Text>
             </View>
+            {f.invested ? (
+              <View style={styles.investedBadge}>
+                <Text style={styles.investedText}>{t.profile.fitInvested}</Text>
+              </View>
+            ) : null}
             <View style={styles.fitBarTrack}>
               <View style={[styles.fitBarFill, { width: `${f.score}%` }]} />
             </View>
@@ -240,6 +246,21 @@ const styles = StyleSheet.create({
   fitLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
   fitFund: { flex: 1, fontFamily: fonts.serifBold, fontSize: 15, color: colors.ink },
   fitVehicle: { fontFamily: fonts.serif, color: colors.ink60 },
+  investedBadge: {
+    alignSelf: 'flex-start',
+    backgroundColor: colors.ink,
+    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 2,
+    marginTop: 4,
+  },
+  investedText: {
+    fontFamily: fonts.mono,
+    fontSize: 9,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.paper,
+  },
   fitScore: { fontFamily: fonts.mono, fontSize: 13, color: colors.accent },
   fitBarTrack: { height: 3, backgroundColor: border.light, borderRadius: 2, marginTop: 6 },
   fitBarFill: { height: 3, backgroundColor: colors.accent, borderRadius: 2 },
