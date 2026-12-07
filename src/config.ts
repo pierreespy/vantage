@@ -27,6 +27,10 @@ export const config = {
   /** URL of the growing glossary JSON (sibling of contentUrl): every past "mot du
    *  jour" with its full explainer. Accumulated by the generation task. */
   wordsUrl: 'https://pierreespy.github.io/vantage-content/words.json',
+  /** URL of the startup-profile base (sibling of contentUrl): one card per startup seen
+   *  in the journal or followed (country, founded, sector, stage, last round). Written by
+   *  `remember-startups.mjs` in vantage-content; EN sibling `startups.en.json`. */
+  profilesUrl: 'https://pierreespy.github.io/vantage-content/startups.json',
   /** URL of the daily access-code manifest (sibling of contentUrl). Gates the
    *  extended favorites tier; see src/content/accessTypes.ts. */
   accessUrl: 'https://pierreespy.github.io/vantage-content/access.json',

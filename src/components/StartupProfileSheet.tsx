@@ -1,0 +1,142 @@
+/**
+ * StartupProfileSheet : la fiche d'une startup, en feuille du bas.
+ * Champs fixes à gauche (pays, création, secteur, stade, dernier tour), valeur à droite,
+ * ou « Non renseigné » quand la routine n'a pas d'information sûre.
+ * Rendue une seule fois par <ProfilesProvider>.
+ */
+import React, { useEffect, useState } from 'react';
+import { Animated, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import Svg, { Circle, Path } from 'react-native-svg';
+import { useSettings } from '@/state/settings';
+import { useSheetDrag } from '@/lib/useSheetDrag';
+import { hapticLight, hapticTap } from '@/lib/haptics';
+import { PressableScale } from './PressableScale';
+import type { StartupProfile } from '@/content/profileTypes';
+import { colors, border, glass, layout } from '@/theme';
+import { fonts } from '@/fonts';
+
+/** Bouton « i » posé à côté de l'étoile des favoris. */
+export function ProfileButton({ name, onPress, size = 18 }: { name: string; onPress: () => void; size?: number }) {
+  const { t } = useSettings();
+  return (
+    <PressableScale
+      onPress={() => {
+        hapticLight();
+        onPress();
+      }}
+      haptic={false}
+      activeScale={0.85}
+      hitSlop={8}
+      accessibilityRole="button"
+      accessibilityLabel={t.profile.open(name)}
+      style={{ padding: 2 }}
+    >
+      <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={2}>
+        <Circle cx={12} cy={12} r={10} />
+        <Path d="M12 11v6" strokeLinecap="round" />
+        <Circle cx={12} cy={7.5} r={0.6} fill={colors.accent} />
+      </Svg>
+    </PressableScale>
+  );
+}
+
+function formatRound(r: StartupProfile['lastRound'], led: (l: string) => string): string | null {
+  if (!r) return null;
+  const date = r.date && /^\d{4}-\d{2}/.test(r.date) ? `${r.date.slice(5, 7)}/${r.date.slice(0, 4)}` : null;
+  const parts = [r.round, r.amount, date, r.lead ? led(r.lead) : null].filter(Boolean);
+  return parts.length ? parts.join(' · ') : null;
+}
+
+export function StartupProfileSheet({ profile, onClose }: { profile: StartupProfile | null; onClose: () => void }) {
+  const { t } = useSettings();
+  const visible = profile !== null;
+  // Garde la dernière fiche affichée pendant l'animation de fermeture.
+  const [shown, setShown] = useState<StartupProfile | null>(profile);
+  useEffect(() => {
+    if (profile) setShown(profile);
+  }, [profile]);
+  const { translateY, panHandlers } = useSheetDrag(visible, onClose);
+
+  const close = () => {
+    hapticTap();
+    onClose();
+  };
+
+  const rows: [string, string | null][] = shown
+    ? [
+        [t.profile.country, shown.country],
+        [t.profile.founded, shown.founded ? String(shown.founded) : null],
+        [t.profile.sector, shown.sector],
+        [t.profile.stage, shown.stage],
+        [t.profile.lastRound, formatRound(shown.lastRound, t.profile.led)],
+      ]
+    : [];
+
+  return (
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
+      <View style={styles.scrim}>
+        <Pressable style={StyleSheet.absoluteFill} onPress={close} accessibilityLabel={t.common.close} />
+        <Animated.View style={[styles.sheet, { transform: [{ translateY }] }]}>
+          <View {...panHandlers} style={styles.grabZone}>
+            <View style={styles.grabber} />
+          </View>
+          <View style={styles.head}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.kicker}>{t.profile.kicker}</Text>
+              <Text style={styles.name}>{shown?.name}</Text>
+            </View>
+            <PressableScale onPress={close} haptic={false} accessibilityRole="button">
+              <Text style={styles.close}>{t.common.close}</Text>
+            </PressableScale>
+          </View>
+          {rows.map(([label, value], i) => (
+            <View key={label} style={[styles.row, i > 0 && styles.rowDivided]}>
+              <Text style={styles.label}>{label}</Text>
+              <Text style={[styles.value, !value && styles.unknown]}>{value ?? t.profile.unknown}</Text>
+            </View>
+          ))}
+          {shown?.updatedAt ? <Text style={styles.updated}>{t.profile.updated(shown.updatedAt)}</Text> : null}
+        </Animated.View>
+      </View>
+    </Modal>
+  );
+}
+
+const styles = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: glass.scrim, justifyContent: 'flex-end', alignItems: 'center' },
+  sheet: {
+    width: '100%',
+    maxWidth: layout.maxSheetWidth,
+    backgroundColor: colors.paper,
+    borderTopLeftRadius: 22,
+    borderTopRightRadius: 22,
+    paddingHorizontal: 24,
+    paddingBottom: 40,
+  },
+  grabZone: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 14, paddingBottom: 18 },
+  grabber: { width: 38, height: 5, borderRadius: 3, backgroundColor: border.firm },
+  head: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 14 },
+  kicker: {
+    fontFamily: fonts.mono,
+    fontSize: 10,
+    letterSpacing: 1.4,
+    textTransform: 'uppercase',
+    color: colors.accent,
+    marginBottom: 4,
+  },
+  name: { fontFamily: fonts.serifBold, fontSize: 24, color: colors.ink, letterSpacing: -0.2 },
+  close: { fontFamily: fonts.archivoSemi, fontSize: 13, color: colors.ink60, paddingTop: 4 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 11 },
+  rowDivided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: border.divider },
+  label: {
+    fontFamily: fonts.mono,
+    fontSize: 11,
+    letterSpacing: 0.8,
+    textTransform: 'uppercase',
+    color: colors.ink60,
+    paddingTop: 2,
+  },
+  value: { flex: 1, textAlign: 'right', fontFamily: fonts.serif, fontSize: 15, color: colors.ink },
+  unknown: { fontFamily: fonts.serifItalic, color: colors.ink50 },
+  updated: { fontFamily: fonts.serifItalic, fontSize: 12, color: colors.ink50, marginTop: 14 },
+});

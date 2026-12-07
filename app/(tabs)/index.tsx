@@ -36,6 +36,8 @@ import { leadCardData, milestoneCardData, dealCardData, brefCardData } from '@/l
 import { ShareButton } from '@/components/ShareButton';
 import { FadeInView } from '@/components/FadeInView';
 import { FavoriteStar } from '@/components/FavoriteStar';
+import { ProfileButton } from '@/components/StartupProfileSheet';
+import { useProfiles } from '@/content/ProfilesProvider';
 import { PressableScale } from '@/components/PressableScale';
 import { SignalBadge } from '@/components/SignalBadge';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
@@ -58,6 +60,7 @@ export default function JournalScreen() {
   const { isFollowed, toggle } = useFavorites();
   const { noteRead } = useNotifications();
   const { shareCard, sharing } = useShareCard();
+  const { openProfile } = useProfiles();
   const { lead, milestone, deal, ticker, brefsEurope, brefsIntl } = edition;
   const europeByPillar = groupByPillar(brefsEurope);
   // Legend lists only the kinds present in today's ticker, in TICKER_KINDS order.
@@ -153,6 +156,7 @@ export default function JournalScreen() {
               onPress={() => shareCard(leadCardData(lead, edition.dateLong, t))}
               disabled={sharing}
             />
+            <ProfileButton name={lead.company} onPress={() => openProfile(lead.company)} size={20} />
             <FavoriteStar
               followed={isFollowed(lead.company)}
               onToggle={() => onToggleFav(lead.company)}
@@ -199,6 +203,7 @@ export default function JournalScreen() {
                   onPress={() => shareCard(milestoneCardData(milestone, edition.dateLong, t))}
                   disabled={sharing}
                 />
+                <ProfileButton name={milestone.company} onPress={() => openProfile(milestone.company)} />
                 <FavoriteStar
                   followed={isFollowed(milestone.company)}
                   onToggle={() => onToggleFav(milestone.company)}
@@ -238,6 +243,7 @@ export default function JournalScreen() {
                   <Text style={styles.roundText}>{deal.round}</Text>
                 </View>
                 {deal.ai || usesAI(deal.company) ? <AiBadge /> : null}
+                <ProfileButton name={deal.company} onPress={() => openProfile(deal.company)} />
               </View>
               <Text style={styles.dealThesis}>{deal.thesis}</Text>
               <View style={styles.dealShareRow}>
@@ -277,6 +283,7 @@ export default function JournalScreen() {
                   ai={b.ai || usesAI(b.company)}
                   followed={isFollowed(b.company)}
                   onFav={() => onToggleFav(b.company)}
+                  onProfile={() => openProfile(b.company)}
                   onOpen={openArticle}
                   onShare={() => shareCard(brefCardData(b, edition.dateLong, t))}
                   shareDisabled={sharing}
@@ -306,6 +313,7 @@ export default function JournalScreen() {
             ai={b.ai || usesAI(b.company)}
             followed={isFollowed(b.company)}
             onFav={() => onToggleFav(b.company)}
+            onProfile={() => openProfile(b.company)}
             onOpen={openArticle}
             onShare={() => shareCard(brefCardData(b, edition.dateLong, t))}
             shareDisabled={sharing}
@@ -333,6 +341,7 @@ function BrefRow({
   ai = false,
   followed,
   onFav,
+  onProfile,
   onOpen,
   onShare,
   shareDisabled = false,
@@ -346,6 +355,8 @@ function BrefRow({
   followed: boolean;
   /** Bascule le favori ; renvoie `false` si l'action est refusée. */
   onFav: () => boolean;
+  /** Ouvre la fiche de la société. */
+  onProfile: () => void;
   onOpen: (url: string) => void;
   onShare: () => void;
   shareDisabled?: boolean;
@@ -370,6 +381,7 @@ function BrefRow({
           <Text style={styles.brefTitle}>{bref.title}</Text>
         </PressableScale>
         <ShareButton onPress={onShare} disabled={shareDisabled} />
+        <ProfileButton name={bref.company} onPress={onProfile} />
         <FavoriteStar followed={followed} onToggle={onFav} style={styles.starSmall} />
       </View>
       <Text style={styles.brefSummary}>{bref.summary}</Text>

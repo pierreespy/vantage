@@ -91,6 +91,18 @@ const fr = {
     storeSmall: 'Télécharger dans',
     storeBig: 'l’App Store',
   },
+  profile: {
+    open: (name: string) => `Fiche de ${name}`,
+    kicker: 'Fiche startup',
+    country: 'Pays',
+    founded: 'Création',
+    sector: 'Secteur',
+    stage: 'Stade',
+    lastRound: 'Dernier tour',
+    unknown: 'Non renseigné',
+    led: (lead: string) => `mené par ${lead}`,
+    updated: (d: string) => `Fiche mise à jour le ${d}`,
+  },
   favoris: {
     title: 'Favoris',
     sectors: {
@@ -270,6 +282,18 @@ const en: Strings = {
     wordKicker: 'Word of the day',
     storeSmall: 'Download on the',
     storeBig: 'App Store',
+  },
+  profile: {
+    open: (name: string) => `${name} profile`,
+    kicker: 'Startup profile',
+    country: 'Country',
+    founded: 'Founded',
+    sector: 'Sector',
+    stage: 'Stage',
+    lastRound: 'Last round',
+    unknown: 'Not available',
+    led: (lead: string) => `led by ${lead}`,
+    updated: (d: string) => `Profile updated ${d}`,
   },
   favoris: {
     title: 'Favourites',

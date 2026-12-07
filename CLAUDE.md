@@ -58,6 +58,14 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
   d'office. Les brèves de secteur `Fonds`/`Réglementaire` (investisseurs, régulateurs) sont
   exclues. Le secteur du lead/deal vient de leur champ `sector` (`Lead`/`Deal` dans
   `types.ts`), le kicker ne servant qu'à l'affichage.
+- **Fiche startup** : bouton « i » (`ProfileButton`, `src/components/StartupProfileSheet.tsx`)
+  à côté de l'étoile dans le Journal (une, avancée, deal, brèves) et sur les cartes Favoris.
+  Champs fixes : pays, création, secteur, stade, dernier tour ; « Non renseigné » si inconnu.
+  Données : `config.profilesUrl` (`startups.json` / `.en.json`) via `ProfilesProvider`
+  (`src/content/ProfilesProvider.tsx`, cache ; fiche provisoire depuis l'édition si absente).
+  La base alimente aussi « Ajouter un favori ». Côté `vantage-content` : `STARTUP_PROFILES.md`
+  + `remember-startups.mjs` (seuil de confiance 0,7, mise à jour seulement sur fait nouveau
+  et au plus une fois par 30 j).
 - **Badge « IA »** : `useEdition().usesAI(name)` (dans `EditionProvider`) combine la liste
   curée `src/data/aiStartups.ts` et les sociétés qu'une édition marque `ai: true`
   (accumulées + persistées). Affiché dans le Journal (`app/(tabs)/index.tsx`) et sur les

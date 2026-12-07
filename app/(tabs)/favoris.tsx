@@ -46,6 +46,8 @@ import { hapticError, hapticSuccess, hapticTap, hapticMedium } from '@/lib/hapti
 import { FadeInView } from '@/components/FadeInView';
 import { PressableScale } from '@/components/PressableScale';
 import { useSheetDrag } from '@/lib/useSheetDrag';
+import { ProfileButton } from '@/components/StartupProfileSheet';
+import { useProfiles } from '@/content/ProfilesProvider';
 import { SignalBadge } from '@/components/SignalBadge';
 
 const openLink = (url: string) => WebBrowser.openBrowserAsync(url).catch(() => {});
@@ -306,6 +308,7 @@ function FavoriteCard({ startup }: { startup: Startup }) {
   const { newsFor } = useStartupNews();
   const { usesAI } = useEdition();
   const { toggle } = useFavorites();
+  const { openProfile } = useProfiles();
   const { t } = useSettings();
   const ai = usesAI(startup.name);
   // Live per-startup news takes precedence; fall back to any seeded news for that
@@ -342,6 +345,7 @@ function FavoriteCard({ startup }: { startup: Startup }) {
             <Text style={styles.star}>★</Text>
           </PressableScale>
           <Text style={styles.name}>{startup.name}</Text>
+          <ProfileButton name={startup.name} onPress={() => openProfile(startup.name)} />
         </View>
       </View>
 
@@ -588,6 +592,7 @@ function AddFavoriteSheet({
 }) {
   const { translateY, panHandlers } = useSheetDrag(visible, onClose);
   const { discoveredStartups, usesAI } = useEdition();
+  const { profiles } = useProfiles();
   const { t } = useSettings();
   const trimmed = query.trim();
   const q = trimmed.toLowerCase();
@@ -604,9 +609,11 @@ function AddFavoriteSheet({
     };
     for (const c of catalog) add(c);
     for (const c of discoveredStartups) add(c);
+    // Base des fiches : toute société vue dans le Journal (tous thèmes) ou suivie.
+    for (const p of profiles) add({ name: p.name, sector: p.sector ?? '', stage: p.stage ?? undefined });
     for (const c of customStartups) add(c);
     return Array.from(byKey.values());
-  }, [customStartups, discoveredStartups]);
+  }, [customStartups, discoveredStartups, profiles]);
 
   const matches = useMemo(() => {
     const base = q

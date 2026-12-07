@@ -19,6 +19,7 @@ import { EditionProvider } from '@/content/EditionProvider';
 import { GlossaryProvider } from '@/content/GlossaryProvider';
 import { NewsProvider } from '@/content/NewsProvider';
 import { AccessProvider } from '@/content/AccessProvider';
+import { ProfilesProvider } from '@/content/ProfilesProvider';
 
 export default function RootLayout() {
   const [fontsLoaded, fontError] = useAppFonts();
@@ -33,6 +34,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <SettingsProvider>
       <EditionProvider>
+        <ProfilesProvider>
         <GlossaryProvider>
           <NewsProvider>
             <AccessProvider>
@@ -58,6 +60,7 @@ export default function RootLayout() {
             </AccessProvider>
           </NewsProvider>
         </GlossaryProvider>
+        </ProfilesProvider>
       </EditionProvider>
       </SettingsProvider>
     </SafeAreaProvider>
