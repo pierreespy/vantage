@@ -11,6 +11,11 @@ export type LastRound = {
   lead: string | null;
 };
 
+/** Un fonds du Fit fonds : gestionnaire, meilleur véhicule, score 0-100, justification. */
+export type FitItem = { fund: string; vehicle: string | null; score: number; why: string | null };
+/** `today` : le fonds peut investir maintenant ; `watch` : bonne thèse mais trop tôt. */
+export type Fit = { today: FitItem[]; watch: FitItem[] };
+
 export type StartupProfile = {
   name: string;
   country: string | null;
@@ -20,9 +25,31 @@ export type StartupProfile = {
   lastRound: LastRound | null;
   /** Page entreprise LinkedIn vérifiée par la routine, sinon null. */
   linkedin: string | null;
+  /** Fit fonds calculé par la routine, null tant qu'il n'existe pas. */
+  fit: Fit | null;
   /** AAAA-MM-JJ, absent sur une fiche provisoire construite depuis l'édition. */
   updatedAt?: string;
 };
+
+function parseFitList(v: unknown): FitItem[] {
+  if (!Array.isArray(v)) return [];
+  return v
+    .map((x) => x as Record<string, unknown>)
+    .filter((x) => typeof x?.fund === 'string' && typeof x.score === 'number')
+    .map((x) => ({
+      fund: x.fund as string,
+      vehicle: typeof x.vehicle === 'string' ? x.vehicle : null,
+      score: Math.max(0, Math.min(100, Math.round(x.score as number))),
+      why: typeof x.why === 'string' ? x.why : null,
+    }))
+    .slice(0, 3);
+}
+
+function parseFit(v: unknown): Fit | null {
+  if (!v || typeof v !== 'object') return null;
+  const o = v as Record<string, unknown>;
+  return { today: parseFitList(o.today), watch: parseFitList(o.watch) };
+}
 
 const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : null);
 
@@ -46,6 +73,7 @@ export function parseProfiles(data: unknown): StartupProfile[] | null {
           ? { round: str(lr.round), amount: str(lr.amount), date: str(lr.date), lead: str(lr.lead) }
           : null,
       linkedin: /^https:\/\/(www\.)?linkedin\.com\/company\//i.test(String(r.linkedin ?? '')) ? String(r.linkedin) : null,
+      fit: parseFit(r.fit),
       updatedAt: str(r.updatedAt) ?? undefined,
     });
   }

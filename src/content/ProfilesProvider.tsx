@@ -78,6 +78,7 @@ export function ProfilesProvider({ children }: { children: React.ReactNode }) {
         stage: fallbackStage,
         lastRound: null,
         linkedin: null,
+        fit: null,
       };
     },
     [byKey, discoveredStartups, stageOf]

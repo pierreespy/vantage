@@ -66,6 +66,11 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
   La base alimente aussi « Ajouter un favori ». Côté `vantage-content` : `STARTUP_PROFILES.md`
   + `remember-startups.mjs` (seuil de confiance 0,7, mise à jour seulement sur fait nouveau
   et au plus une fois par 30 j).
+  Section **« Fit fonds »** dans la fiche : top 3 « Aujourd'hui » (le fonds peut investir) et
+  top 3 « À suivre » (bonne thèse, trop tôt), un gestionnaire = son meilleur véhicule.
+  Calcul déterministe `fit.mjs` (vantage-content) : 35 % thèse, 25 % portefeuille, 15 % stade,
+  15 % preuves cliniques/réglementaires, 10 % géo ; thèses des fonds dans `funds/`
+  (`remember-funds.mjs`, rafraîchies tous les 30 j ; consignes `FUND_FIT.md`).
 - **Badge « IA »** : `useEdition().usesAI(name)` (dans `EditionProvider`) combine la liste
   curée `src/data/aiStartups.ts` et les sociétés qu'une édition marque `ai: true`
   (accumulées + persistées). Affiché dans le Journal (`app/(tabs)/index.tsx`) et sur les

@@ -5,13 +5,13 @@
  * Rendue une seule fois par <ProfilesProvider>.
  */
 import React, { useEffect, useState } from 'react';
-import { Animated, Linking, Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Linking, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import Svg, { Circle, Path } from 'react-native-svg';
 import { useSettings } from '@/state/settings';
 import { useSheetDrag } from '@/lib/useSheetDrag';
 import { hapticLight, hapticTap } from '@/lib/haptics';
 import { PressableScale } from './PressableScale';
-import type { StartupProfile } from '@/content/profileTypes';
+import type { FitItem, StartupProfile } from '@/content/profileTypes';
 import { colors, border, glass, layout } from '@/theme';
 import { fonts } from '@/fonts';
 
@@ -53,6 +53,34 @@ async function openLinkedInCompany(url: string) {
     }
   }
   Linking.openURL(url).catch(() => {});
+}
+
+function FitList({ title, hint, items, empty }: { title: string; hint?: string; items: FitItem[]; empty: string }) {
+  return (
+    <View style={styles.fitBlock}>
+      <Text style={styles.label}>{title}</Text>
+      {hint ? <Text style={styles.fitHint}>{hint}</Text> : null}
+      {items.length === 0 ? (
+        <Text style={[styles.fitWhy, styles.unknown]}>{empty}</Text>
+      ) : (
+        items.map((f) => (
+          <View key={f.fund + (f.vehicle ?? '')} style={styles.fitRow}>
+            <View style={styles.fitLine}>
+              <Text style={styles.fitFund} numberOfLines={2}>
+                {f.fund}
+                {f.vehicle ? <Text style={styles.fitVehicle}>{` · ${f.vehicle}`}</Text> : null}
+              </Text>
+              <Text style={styles.fitScore}>{f.score} %</Text>
+            </View>
+            <View style={styles.fitBarTrack}>
+              <View style={[styles.fitBarFill, { width: `${f.score}%` }]} />
+            </View>
+            {f.why ? <Text style={styles.fitWhy}>{f.why}</Text> : null}
+          </View>
+        ))
+      )}
+    </View>
+  );
 }
 
 function formatRound(r: StartupProfile['lastRound'], led: (l: string) => string): string | null {
@@ -104,6 +132,7 @@ export function StartupProfileSheet({ profile, onClose }: { profile: StartupProf
               <Text style={styles.close}>{t.common.close}</Text>
             </PressableScale>
           </View>
+          <ScrollView style={{ maxHeight: 560 }} showsVerticalScrollIndicator={false}>
           {rows.map(([label, value], i) => (
             <View key={label} style={[styles.row, i > 0 && styles.rowDivided]}>
               <Text style={styles.label}>{label}</Text>
@@ -128,7 +157,24 @@ export function StartupProfileSheet({ profile, onClose }: { profile: StartupProf
               <Text style={[styles.value, styles.unknown]}>{t.profile.unknown}</Text>
             )}
           </View>
+          <View style={styles.fitHead}>
+            <Text style={styles.fitTitle}>{t.profile.fitTitle}</Text>
+          </View>
+          {shown?.fit ? (
+            <>
+              <FitList title={t.profile.fitToday} items={shown.fit.today} empty={t.profile.fitNone} />
+              <FitList
+                title={t.profile.fitWatch}
+                hint={t.profile.fitWatchHint}
+                items={shown.fit.watch}
+                empty={t.profile.fitNone}
+              />
+            </>
+          ) : (
+            <Text style={[styles.value, styles.unknown, { textAlign: 'left' }]}>{t.profile.unknown}</Text>
+          )}
           {shown?.updatedAt ? <Text style={styles.updated}>{t.profile.updated(shown.updatedAt)}</Text> : null}
+          </ScrollView>
         </Animated.View>
       </View>
     </Modal>
@@ -186,5 +232,17 @@ const styles = StyleSheet.create({
     textTransform: 'uppercase',
     color: colors.accent,
   },
+  fitHead: { borderTopWidth: 2, borderTopColor: colors.ink, marginTop: 10, paddingTop: 12, marginBottom: 4 },
+  fitTitle: { fontFamily: fonts.serifBold, fontSize: 18, color: colors.ink },
+  fitBlock: { paddingTop: 10 },
+  fitHint: { fontFamily: fonts.serifItalic, fontSize: 12, color: colors.ink50, marginTop: 2 },
+  fitRow: { paddingVertical: 8 },
+  fitLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
+  fitFund: { flex: 1, fontFamily: fonts.serifBold, fontSize: 15, color: colors.ink },
+  fitVehicle: { fontFamily: fonts.serif, color: colors.ink60 },
+  fitScore: { fontFamily: fonts.mono, fontSize: 13, color: colors.accent },
+  fitBarTrack: { height: 3, backgroundColor: border.light, borderRadius: 2, marginTop: 6 },
+  fitBarFill: { height: 3, backgroundColor: colors.accent, borderRadius: 2 },
+  fitWhy: { fontFamily: fonts.serif, fontSize: 13, color: colors.ink70, marginTop: 5, lineHeight: 18 },
   updated: { fontFamily: fonts.serifItalic, fontSize: 12, color: colors.ink50, marginTop: 14 },
 });
