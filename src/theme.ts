@@ -92,8 +92,8 @@ export const type = {
   deck: { fontSize: 17, lineHeight: 26 },
   body: { fontSize: 15, lineHeight: 22.5 },
   small: { fontSize: 13.5, lineHeight: 19.5 },
-  label: { fontSize: 10, letterSpacing: 1.6 },
-  meta: { fontSize: 10, letterSpacing: 0.9 },
+  label: { fontSize: 11, letterSpacing: 1.4 },
+  meta: { fontSize: 11, letterSpacing: 0.8 },
   figure: { fontSize: 52, lineHeight: 52 },
 } as const;
 
