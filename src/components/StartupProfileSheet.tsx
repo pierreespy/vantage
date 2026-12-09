@@ -82,6 +82,11 @@ function FitList({ title, hint, items, empty }: { title: string; hint?: string; 
               <View style={[styles.fitBarFill, { width: `${f.score}%` }]} />
             </View>
             {f.why ? <Text style={styles.fitWhy}>{f.why}</Text> : null}
+            {f.competitors.length > 0 ? (
+              <Text style={[styles.fitWhy, { color: colors.claret }]}>
+                {t.profile.fitCompetitors(f.competitors.join(', '))}
+              </Text>
+            ) : null}
           </View>
         ))
       )}

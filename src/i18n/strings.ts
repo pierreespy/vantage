@@ -43,6 +43,7 @@ const fr = {
     whyItMatters: 'Pourquoi ça compte',
     dealBar: 'Financement · le deal du jour',
     outsideEurope: 'Hors Europe',
+    france: 'France',
   },
   pillars: {
     innovation: 'Tech & clinique',
@@ -107,6 +108,7 @@ const fr = {
     fitWatchHint: 'Bonne thèse, mais trop tôt pour le fonds',
     fitNone: 'Aucun fonds',
     fitInvested: 'Déjà au capital',
+    fitCompetitors: (names: string) => `Concurrent en portefeuille : ${names}`,
     openLinkedin: 'Ouvrir',
     openLinkedinLabel: (name: string) => `Ouvrir la page LinkedIn de ${name}`,
     led: (lead: string) => `mené par ${lead}`,
@@ -244,6 +246,7 @@ const en: Strings = {
     whyItMatters: 'Why it matters',
     dealBar: 'Funding · deal of the day',
     outsideEurope: 'Outside Europe',
+    france: 'France',
   },
   pillars: {
     innovation: 'Tech & clinical',
@@ -308,6 +311,7 @@ const en: Strings = {
     fitWatchHint: 'Strong thesis fit, too early for the fund',
     fitNone: 'No fund',
     fitInvested: 'Already invested',
+    fitCompetitors: (names: string) => `Competitor in portfolio: ${names}`,
     openLinkedin: 'Open',
     openLinkedinLabel: (name: string) => `Open ${name} on LinkedIn`,
     led: (lead: string) => `led by ${lead}`,

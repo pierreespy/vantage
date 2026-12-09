@@ -89,6 +89,9 @@ export type Deal = {
 export type Bref = {
   company: string;
   place: string;
+  /** ISO country code of the company ("FR", "DE"…). "FR" files the brève under the
+   *  Journal's « France » section (see france.ts). */
+  country?: string;
   sector: string;
   /** Funding stage (e.g. "Series A", "Seed") — feeds the Favoris badge. */
   stage?: string;

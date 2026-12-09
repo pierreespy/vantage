@@ -18,6 +18,8 @@ export type FitItem = {
   score: number;
   /** Le fonds a déjà investi dans la startup. */
   invested: boolean;
+  /** Participations du fonds qui concurrencent la startup (elles ont fait baisser le score). */
+  competitors: string[];
   why: string | null;
 };
 /** `today` : le fonds peut investir maintenant ; `watch` : bonne thèse mais trop tôt. */
@@ -47,10 +49,13 @@ function parseFitList(v: unknown): FitItem[] {
       fund: x.fund as string,
       vehicle: typeof x.vehicle === 'string' ? x.vehicle : null,
       invested: x.invested === true,
+      competitors: Array.isArray(x.competitors)
+        ? (x.competitors as unknown[]).filter((c): c is string => typeof c === 'string').slice(0, 3)
+        : [],
       score: Math.max(0, Math.min(100, Math.round(x.score as number))),
       why: typeof x.why === 'string' ? x.why : null,
     }))
-    .slice(0, 3);
+    .slice(0, 10);
 }
 
 function parseFit(v: unknown): Fit | null {

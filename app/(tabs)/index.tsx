@@ -45,6 +45,7 @@ import { useSettings } from '@/state/settings';
 import { THEMES } from '@/i18n/strings';
 import type { Bref } from '@/content/types';
 import { groupByPillar } from '@/content/pillars';
+import { splitFrance } from '@/content/france';
 import { Ticker, TICKER_KINDS } from '@/components/Ticker';
 import { colors, border } from '@/theme';
 import { fonts } from '@/fonts';
@@ -62,7 +63,10 @@ export default function JournalScreen() {
   const { shareCard, sharing } = useShareCard();
   const { openProfile } = useProfiles();
   const { lead, milestone, deal, ticker, brefsEurope, brefsIntl } = edition;
-  const europeByPillar = groupByPillar(brefsEurope);
+  const { france: brefsFrance, rest: brefsEuropeRest } = splitFrance(brefsEurope);
+  const europeByPillar = groupByPillar(brefsEuropeRest);
+  // Cascade offset of the Europe groups: after the 4 top blocks and the France section.
+  const frOffset = brefsFrance.length > 0 ? 1 + brefsFrance.length : 0;
   // Legend lists only the kinds present in today's ticker, in TICKER_KINDS order.
   const legendKinds = (Object.keys(TICKER_KINDS) as (keyof typeof TICKER_KINDS)[]).filter((k) =>
     ticker.some((t) => t.kind === k)
@@ -257,16 +261,40 @@ export default function JournalScreen() {
           </FadeInView>
         ) : null}
 
+        {/* FRANCE — focus : les brèves françaises, toutes rubriques confondues */}
+        {brefsFrance.length > 0 ? (
+          <FadeInView index={4} replayKey={replayKey} style={styles.sectionHead}>
+            <Text style={[styles.sectionLabel, { color: colors.accent }]}>{t.journal.france}</Text>
+            <View style={styles.ruleStrong} />
+          </FadeInView>
+        ) : null}
+        {brefsFrance.map((b, i) => (
+          <BrefRow
+            key={b.url + i}
+            bref={b}
+            index={5 + i}
+            replayKey={replayKey}
+            accent
+            ai={b.ai || usesAI(b.company)}
+            followed={isFollowed(b.company)}
+            onFav={() => onToggleFav(b.company)}
+            onProfile={() => openProfile(b.company)}
+            onOpen={openArticle}
+            onShare={() => shareCard(brefCardData(b, edition.dateLong, t))}
+            shareDisabled={sharing}
+          />
+        ))}
+
         {/* EUROPE — une section par rubrique (Tech & clinique → Financement) */}
         {europeByPillar.map(({ pillar, items }, g) => {
           // Cascade rank: after the 4 top blocks, each earlier group = header + its rows.
-          const base = 4 + europeByPillar.slice(0, g).reduce((n, x) => n + 1 + x.items.length, 0);
+          const base = 4 + frOffset + europeByPillar.slice(0, g).reduce((n, x) => n + 1 + x.items.length, 0);
           return (
             <React.Fragment key={pillar}>
               <FadeInView
                 index={base}
                 replayKey={replayKey}
-                style={[styles.sectionHead, g > 0 && { marginTop: 18 }]}
+                style={[styles.sectionHead, (g > 0 || frOffset > 0) && { marginTop: 18 }]}
               >
                 <Text style={[styles.sectionLabel, { color: colors.claret }]}>
                   Europe · {t.pillars[pillar]}
@@ -296,7 +324,7 @@ export default function JournalScreen() {
         {/* HORS EUROPE */}
         {brefsIntl.length > 0 ? (
           <FadeInView
-            index={4 + europeByPillar.length + brefsEurope.length}
+            index={4 + frOffset + europeByPillar.length + brefsEuropeRest.length}
             replayKey={replayKey}
             style={[styles.sectionHead, { marginTop: 18 }]}
           >
@@ -308,7 +336,7 @@ export default function JournalScreen() {
           <BrefRow
             key={b.url + i}
             bref={b}
-            index={5 + europeByPillar.length + brefsEurope.length + i}
+            index={5 + frOffset + europeByPillar.length + brefsEuropeRest.length + i}
             replayKey={replayKey}
             ai={b.ai || usesAI(b.company)}
             followed={isFollowed(b.company)}

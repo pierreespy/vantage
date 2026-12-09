@@ -18,7 +18,7 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
   absent (édition, `words`, `startup-news`). Éditions par thème : `config.editionUrls`
   (`edition.json`, `edition-biotech.json`, `edition-digitalhealth.json`, + `.en.json`), cache par thème×langue.
 - **Ligne éditoriale = veille MedTech européenne**, pas une veille financière : la finance
-  est un bras parmi d'autres. Le Journal range les brèves Europe par **rubrique**
+  est un bras parmi d'autres. Le Journal ouvre sur une section **France** (brèves `country: "FR"`, repli sur `place`, `src/content/france.ts`), puis range les autres brèves Europe par **rubrique**
   (`pillar` : `innovation` Tech & clinique, `marche` Réglementaire & marché, `naissances`
   Nouvelles pousses, `financement` — `src/content/pillars.ts`, déduite du `signalType` si
   absente), affiche « L'avancée du jour » (`milestone`) avant le deal du jour (`deal`,
@@ -66,11 +66,14 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
   La base alimente aussi « Ajouter un favori ». Côté `vantage-content` : `STARTUP_PROFILES.md`
   + `remember-startups.mjs` (seuil de confiance 0,7, mise à jour seulement sur fait nouveau
   et au plus une fois par 30 j).
-  Section **« Fit fonds »** dans la fiche : top 3 « Aujourd'hui » (le fonds peut investir) et
-  top 3 « À suivre » (bonne thèse, trop tôt), un gestionnaire = son meilleur véhicule.
-  Calcul déterministe `fit.mjs` (vantage-content) : 35 % thèse, 25 % portefeuille, 15 % stade,
-  15 % preuves cliniques/réglementaires, 10 % géo ; thèses des fonds dans `funds/`
-  (`remember-funds.mjs`, rafraîchies tous les 30 j ; consignes `FUND_FIT.md`).
+  Section **« Fit fonds »** dans la fiche : top 10 « Aujourd'hui » (le fonds peut investir) et
+  top 10 « À suivre » (bonne thèse, trop tôt), un gestionnaire = son meilleur véhicule.
+  Calcul déterministe `fit.mjs` v2 (vantage-content) : 25 critères en 5 blocs (thèse & techno
+  34, portefeuille 18, stade & preuves 26, géo 8, fonds 14), 15 notés par l'IA, 10 calculés ;
+  pénalité « concurrent en portefeuille » (-12 direct, -5 adjacent, plafond -30, vérifiée contre
+  le portefeuille, affichée en claret dans la fiche) et décote des portefeuilles > 20 sociétés
+  (anti-« toujours les mêmes géants »). Thèses des fonds dans `funds/` (`remember-funds.mjs`,
+  rafraîchies tous les 30 j ; `remember-startups.mjs --refit` recalcule ; consignes `FUND_FIT.md`).
 - **Badge « IA »** : `useEdition().usesAI(name)` (dans `EditionProvider`) combine la liste
   curée `src/data/aiStartups.ts` et les sociétés qu'une édition marque `ai: true`
   (accumulées + persistées). Affiché dans le Journal (`app/(tabs)/index.tsx`) et sur les
