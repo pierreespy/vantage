@@ -1,48 +1,52 @@
 /**
- * Barre d'onglets « pied de page de journal ».
+ * Floating frosted "pill" tab bar — the design's 1c treatment.
  *
- * Posée à plat en bas d'écran (fond papier dépoli, filet encre au-dessus), quatre
- * rubriques en capitales espacées, sans pictogrammes. L'onglet actif passe à l'encre et
- * reçoit un filet pétrole au ras du filet supérieur, qui se déploie depuis le centre
- * (scaleX, driver natif). Rendu via le slot `tabBar` d'expo-router.
+ * A rounded, blurred ivory panel that hovers above the scrolling content, with the
+ * active tab drawn as an accent (pétrole) pill. Rendered via expo-router's Tabs
+ * `tabBar` slot so it fully replaces the default bar.
  *
- * L'onglet s'enfonce légèrement sous le doigt ; un retour haptique de sélection
- * accompagne chaque vrai changement d'onglet, jamais quand on retape l'onglet ouvert.
- * (Nom de fichier conservé pour ne pas casser les imports.)
+ * Animations : la pilule pétrole grandit et se teinte quand l'onglet devient actif
+ * (au lieu d'apparaître d'un coup), l'onglet s'enfonce sous le doigt, et l'icône de
+ * l'onglet actif fait un léger « pop ». Un retour haptique de sélection accompagne
+ * chaque changement d'onglet — jamais quand on retape l'onglet déjà ouvert.
  */
 import React, { useEffect, useRef } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 import { BlurView } from 'expo-blur';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { BottomTabBarProps } from 'expo-router/tabs';
-import { colors, glass, layout, rule, space, type as typeScale } from '../theme';
+import { colors, border } from '../theme';
 import { fonts } from '../fonts';
 import { duration, easing } from '../lib/motion';
 import { hapticTap } from '../lib/haptics';
+import { TabIcon, TabIconName } from './TabIcon';
 import { useSettings } from '../state/settings';
 import type { Strings } from '../i18n/strings';
 
-const TABS: Record<string, { label: keyof Strings['tabs'] }> = {
-  index: { label: 'journal' },
-  favoris: { label: 'favoris' },
-  'mot-du-jour': { label: 'motDuJour' },
-  reglages: { label: 'reglages' },
+const TABS: Record<string, { label: keyof Strings['tabs']; icon: TabIconName }> = {
+  index: { label: 'journal', icon: 'journal' },
+  favoris: { label: 'favoris', icon: 'favoris' },
+  'mot-du-jour': { label: 'motDuJour', icon: 'motdujour' },
+  reglages: { label: 'reglages', icon: 'reglages' },
 };
+
+const INACTIVE = '#a49b8c';
 
 export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
   const { t } = useSettings();
-  const bottom = Math.max(insets.bottom, space.s);
+  // Float above the home indicator; ~matches the design's 28px offset on notched
+  // devices while keeping a safe minimum on older ones.
+  const bottom = Math.max(insets.bottom, 16);
 
   return (
-    <View style={styles.wrap} pointerEvents="box-none">
-      <BlurView intensity={24} tint="light">
-        <View style={[styles.bar, { paddingBottom: bottom }]}>
-          <View style={styles.row}>
+    <View style={[styles.wrap, { bottom }]} pointerEvents="box-none">
+      <BlurView intensity={24} tint="light" style={styles.pill}>
+        <View style={styles.pillTint}>
           {state.routes.map((route, index) => {
             const tab = TABS[route.name];
             if (!tab) return null;
-            const def = { label: t.tabs[tab.label] };
+            const def = { label: t.tabs[tab.label], icon: tab.icon };
             const focused = state.index === index;
 
             const onPress = () => {
@@ -60,7 +64,6 @@ export function FloatingTabBar({ state, navigation }: BottomTabBarProps) {
 
             return <Tab key={route.key} def={def} focused={focused} onPress={onPress} />;
           })}
-          </View>
         </View>
       </BlurView>
     </View>
@@ -78,7 +81,7 @@ function Tab({
   focused,
   onPress,
 }: {
-  def: { label: string };
+  def: { label: string; icon: TabIconName };
   focused: boolean;
   onPress: () => void;
 }) {
@@ -101,19 +104,39 @@ function Tab({
     <Animated.View style={[styles.tabWrap, { transform: [{ scale: press }] }]}>
       <Pressable
         onPress={onPress}
-        onPressIn={() => to(0.96, duration.press)}
+        onPressIn={() => to(0.92, duration.press)}
         onPressOut={() => to(1, duration.release)}
         accessibilityRole="button"
         accessibilityState={focused ? { selected: true } : {}}
         accessibilityLabel={def.label}
         style={styles.tab}
       >
-        {/* filet pétrole de l'onglet actif : se déploie depuis le centre */}
+        {/* fond pétrole : grandit depuis 0.8 et se révèle */}
         <Animated.View
           pointerEvents="none"
-          style={[styles.mark, { opacity: active, transform: [{ scaleX: active }] }]}
+          style={[
+            styles.tabFill,
+            {
+              opacity: active,
+              transform: [
+                { scale: active.interpolate({ inputRange: [0, 1], outputRange: [0.8, 1] }) },
+              ],
+            },
+          ]}
         />
-        <Text style={[styles.label, { color: focused ? colors.ink : colors.ink50 }]} numberOfLines={1} adjustsFontSizeToFit>
+        <Animated.View
+          style={[
+            styles.icon,
+            {
+              transform: [
+                { scale: active.interpolate({ inputRange: [0, 1], outputRange: [1, 1.08] }) },
+              ],
+            },
+          ]}
+        >
+          <TabIcon name={def.icon} color={focused ? colors.paper : INACTIVE} />
+        </Animated.View>
+        <Text style={[styles.label, { color: focused ? colors.paper : INACTIVE }]} numberOfLines={1}>
           {def.label}
         </Text>
       </Pressable>
@@ -122,29 +145,50 @@ function Tab({
 }
 
 const styles = StyleSheet.create({
-  wrap: { position: 'absolute', left: 0, right: 0, bottom: 0 },
-  /** Rangée d'onglets : alignée sur la colonne de lecture sur iPad. */
-  row: { flexDirection: 'row', width: '100%', maxWidth: layout.readingWidth, alignSelf: 'center' },
-  bar: {
-    backgroundColor: glass.panel,
-    borderTopWidth: rule.thin,
-    borderTopColor: rule.ink,
-    paddingHorizontal: space.s,
+  wrap: {
+    position: 'absolute',
+    left: 18,
+    right: 18,
+  },
+  pill: {
+    borderRadius: 24,
+    overflow: 'hidden',
+    borderWidth: 1,
+    borderColor: border.light,
+    // soft drop shadow (0 12px 34px rgba(24,22,20,0.22))
+    shadowColor: '#181614',
+    shadowOffset: { width: 0, height: 12 },
+    shadowOpacity: 0.22,
+    shadowRadius: 17,
+    elevation: 12,
+  },
+  pillTint: {
+    flexDirection: 'row',
+    backgroundColor: 'rgba(249,239,227,0.72)',
+    padding: 8,
   },
   tabWrap: { flex: 1 },
-  tab: { alignItems: 'center', justifyContent: 'center', minHeight: 48, paddingHorizontal: space.xs },
-  mark: {
-    position: 'absolute',
-    top: -1,
-    left: space.m,
-    right: space.m,
-    height: 2,
+  tab: {
+    alignItems: 'center',
+    gap: 3,
+    paddingVertical: 7,
+    borderRadius: 16,
+    overflow: 'hidden',
+  },
+  tabFill: {
+    ...StyleSheet.absoluteFill,
+    borderRadius: 16,
     backgroundColor: colors.accent,
   },
+  icon: {
+    width: 23,
+    height: 23,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
   label: {
-    fontFamily: fonts.archivoBold,
-    fontSize: typeScale.label.fontSize,
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
+    fontFamily: fonts.archivoSemi,
+    fontSize: 9,
+    letterSpacing: 0.18,
   },
 });

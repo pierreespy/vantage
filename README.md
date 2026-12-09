@@ -18,7 +18,7 @@ dans l'esprit éditorial FT/Bloomberg (papier ivoire, encre, accent pétrole,
 
 ## Les onglets
 
-Trois onglets natifs, dans une **barre d'onglets plate** (traitement « 1c » des
+Trois onglets natifs, dans une **barre flottante en pilule** (traitement « 1c » des
 maquettes), onglet actif surligné en pétrole. Les onglets de la phase 2 s'ajouteront ici
 sans effort.
 
@@ -92,7 +92,8 @@ src/
     sampleEdition.ts        Édition d'exemple intégrée (fallback)
     EditionProvider.tsx     Récupère / met en cache / diffuse l'édition
   components/
-    FloatingTabBar.tsx     Barre d'onglets plate (mots, filet pétrole actif)
+    FloatingTabBar.tsx     Barre d'onglets pilule givrée
+    TabIcon.tsx            Icônes SVG des onglets
     Editorial.tsx          Filets, intertitres, métadonnées, ligne d'actions
     Ticker.tsx             Bandeau défilant (marquee)
   state/

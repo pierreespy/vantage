@@ -714,8 +714,8 @@ const styles = StyleSheet.create({
   emptyList: { fontFamily: fonts.serifItalic, fontSize: 16, lineHeight: 23, color: colors.ink60, textAlign: 'center', maxWidth: 300 },
 
   // une entrée par startup suivie : pas de carte, un filet entre deux sociétés
-  card: { paddingBottom: space.xxl },
-  cardRuled: { borderTopWidth: rule.thin, borderTopColor: rule.ink, paddingTop: space.l },
+  card: { backgroundColor: glass.cardFill, borderWidth: rule.hairWidth, borderColor: rule.hair, borderRadius: 10, padding: space.l, marginBottom: space.m },
+  cardRuled: {},
   nameRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.l },
   name: { flex: 1, fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 31, color: colors.ink, letterSpacing: -0.3 },
   cardAction: { fontFamily: fonts.archivoSemi, fontSize: typeScale.meta.fontSize, letterSpacing: typeScale.meta.letterSpacing + 0.4, textTransform: 'uppercase', color: colors.ink60 },

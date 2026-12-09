@@ -47,7 +47,7 @@ import { groupByPillar } from '@/content/pillars';
 import { splitFrance } from '@/content/france';
 import { Ticker } from '@/components/Ticker';
 import { ArticleActions, DoubleRule, Kicker, Meta, MetaLine, SectionRule } from '@/components/Editorial';
-import { colors, layout, rule, space, type as typeScale } from '@/theme';
+import { colors, glass, layout, rule, space, type as typeScale } from '@/theme';
 import { fonts } from '@/fonts';
 import { hapticLight, hapticMedium } from '@/lib/haptics';
 
@@ -166,6 +166,7 @@ export default function JournalScreen() {
           {milestone ? (
             <FadeInView index={2} replayKey={replayKey}>
               <SectionRule label={t.journal.milestoneBar} style={styles.sectionGap} />
+              <View style={[styles.card, styles.cardMilestone]}>
               <MetaLine
                 signal={milestone.signalType}
                 parts={[milestone.company, milestone.place, milestone.sector]}
@@ -196,6 +197,7 @@ export default function JournalScreen() {
                 onShare={() => shareCard(milestoneCardData(milestone, edition.dateLong, t))}
                 shareDisabled={sharing}
               />
+              </View>
             </FadeInView>
           ) : null}
 
@@ -203,6 +205,7 @@ export default function JournalScreen() {
           {deal ? (
             <FadeInView index={3} replayKey={replayKey}>
               <SectionRule label={t.journal.dealOfDay} style={styles.sectionGap} />
+              <View style={[styles.card, styles.cardDeal]}>
               <View style={styles.dealHead}>
                 <Text style={styles.dealAmount} adjustsFontSizeToFit numberOfLines={1}>{deal.amount}</Text>
                 <View style={styles.dealWho}>
@@ -226,6 +229,7 @@ export default function JournalScreen() {
                 onShare={() => shareCard(dealCardData(deal, edition.dateLong, t))}
                 shareDisabled={sharing}
               />
+              </View>
             </FadeInView>
           ) : null}
 
@@ -299,7 +303,7 @@ function BrefRow({
   shareDisabled?: boolean;
 }) {
   return (
-    <FadeInView index={index} replayKey={replayKey} style={[styles.bref, !first && styles.brefRuled]}>
+    <FadeInView index={index} replayKey={replayKey} style={[styles.card, styles.bref]}>
       <Text style={styles.brefNum}>{String(num).padStart(2, '0')}</Text>
       <View style={{ flex: 1 }}>
         <MetaLine signal={bref.signalType} parts={[bref.company, bref.place, bref.sector]} ai={ai} style={styles.metaRow} />
@@ -400,7 +404,7 @@ const styles = StyleSheet.create({
     marginTop: space.m,
   },
 
-  sectionGap: { marginTop: space.section, marginBottom: space.l },
+  sectionGap: { marginTop: space.section - space.s, marginBottom: space.m },
   metaRow: { marginBottom: space.xs + 2 },
   headline: { fontFamily: fonts.serifBold, ...typeScale.headline, letterSpacing: -0.15, color: colors.ink },
   milestoneTag: { color: colors.claret, marginTop: space.s, marginBottom: space.s },
@@ -428,8 +432,18 @@ const styles = StyleSheet.create({
   dealCompany: { fontFamily: fonts.serifBold, fontSize: 22, lineHeight: 26, color: colors.ink },
 
   // brèves
-  bref: { flexDirection: 'row', gap: space.m, paddingTop: space.xs, paddingBottom: space.m },
-  brefRuled: { borderTopWidth: rule.hairWidth, borderTopColor: rule.hair, paddingTop: space.l },
+  bref: { flexDirection: 'row', gap: space.m, marginBottom: space.m },
+  /** Encadré d'article : fond papier éclairci, filet fin, coins doux. Chaque article se
+   *  détache nettement ; l'avancée (pétrole) et le deal (encre) portent un filet de tête. */
+  card: {
+    backgroundColor: glass.cardFill,
+    borderWidth: rule.hairWidth,
+    borderColor: rule.hair,
+    borderRadius: 10,
+    padding: space.l,
+  },
+  cardMilestone: { borderTopWidth: 3, borderTopColor: colors.accent },
+  cardDeal: { borderTopWidth: 3, borderTopColor: colors.ink },
   brefNum: {
     width: 20,
     fontFamily: fonts.monoMed,

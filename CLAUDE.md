@@ -5,8 +5,8 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
 
 ## À savoir avant d'éditer
 
-- App **entièrement native**. **4 onglets** dans une barre plate en bas d'écran (mots en
-  capitales, filet encre, filet pétrole sous l'onglet actif — `src/components/FloatingTabBar.tsx`) :
+- App **entièrement native**. **4 onglets** dans une barre flottante en pilule
+  (`src/components/FloatingTabBar.tsx`, icônes `TabIcon.tsx`) :
   - `Journal` (`app/(tabs)/index.tsx`), `Favoris` (`app/(tabs)/favoris.tsx`),
     `Mot du jour` (`app/(tabs)/mot-du-jour.tsx`), `Réglages` (`app/(tabs)/reglages.tsx`).
 - **Réglages, langue & thème** : `SettingsProvider` (`src/state/settings.tsx`, AsyncStorage)
@@ -43,8 +43,9 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
   pour apparaître avant même que la routine ne l'ajoute. Côté `vantage-content` :
   `remember-word.mjs` accumule le `word` complet dans `words.json` (dédup par terme, **sans
   rétention**) — distinct de `recent-words.json` (anti-répétition, 30 j).
-- **Direction visuelle « quotidien classique »** : pas de cartes ni de pastilles. On
-  sépare par des **filets** et par l'espace : intertitres centrés entre filets
+- **Direction visuelle « quotidien classique »** : peu de pastilles ; chaque article du
+  Journal et chaque startup des Favoris est **encadré** (fond éclairci, filet fin, coins 10 ;
+  filet de tête pétrole pour l'avancée, encre pour le deal) pour bien les distinguer. Ailleurs : intertitres centrés entre filets
   (`SectionRule`), double filet sous les titres d'écran (`DoubleRule`), ligne de
   métadonnées (`MetaLine`), actions en petites capitales sous chaque article
   (`ArticleActions` : Fiche · Partager · ★ Suivre) — tout dans `src/components/Editorial.tsx`.
