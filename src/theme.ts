@@ -57,6 +57,46 @@ export const border = {
   accentStrong: 'rgba(11,79,108,0.22)',
 } as const;
 
+/** Filets éditoriaux (direction « quotidien classique ») : on sépare par des filets,
+ *  jamais par des boîtes. `hair` entre articles, `ink` pour les intertitres, `heavy`
+ *  pour le double filet sous le titre du journal. */
+export const rule = {
+  hair: 'rgba(34,32,29,0.16)',
+  dotted: 'rgba(34,32,29,0.35)',
+  ink: colors.ink,
+  heavy: 3,
+  thin: 1,
+  hairWidth: 1,
+} as const;
+
+/** Grille de 4/8 pt. Les écarts suivent la relation : serré dans un article, large entre
+ *  deux parties du journal. */
+export const space = {
+  xxs: 2,
+  xs: 4,
+  s: 8,
+  m: 12,
+  l: 16,
+  xl: 20,
+  xxl: 24,
+  section: 40,
+  page: 20,
+} as const;
+
+/** Échelle typographique (taille / interlignage). Peu de tailles, mais très contrastées. */
+export const type = {
+  masthead: { fontSize: 40, lineHeight: 40 },
+  lead: { fontSize: 30, lineHeight: 33 },
+  headline: { fontSize: 21, lineHeight: 25 },
+  title: { fontSize: 17, lineHeight: 21.5 },
+  deck: { fontSize: 17, lineHeight: 26 },
+  body: { fontSize: 15, lineHeight: 22.5 },
+  small: { fontSize: 13.5, lineHeight: 19.5 },
+  label: { fontSize: 10, letterSpacing: 1.6 },
+  meta: { fontSize: 10, letterSpacing: 0.9 },
+  figure: { fontSize: 52, lineHeight: 52 },
+} as const;
+
 /** Frosted panel tints (tab bar, native headers). */
 export const glass = {
   panel: 'rgba(249,239,227,0.9)',
@@ -76,4 +116,6 @@ export const layout = {
   maxContentWidth: 1100,
   /** Cartes et feuilles modales (consentement, notifs, Favoris). */
   maxSheetWidth: 560,
+  /** Colonne de lecture (iPad) : un texte de presse ne dépasse pas ~70 signes. */
+  readingWidth: 680,
 };

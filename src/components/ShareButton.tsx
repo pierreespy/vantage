@@ -32,11 +32,15 @@ export function ShareButton({
   onPress,
   label,
   disabled = false,
+  textStyle,
 }: {
   onPress: () => void;
   /** When set, renders a labelled pill; otherwise an icon-only button. */
   label?: string;
   disabled?: boolean;
+  /** Variante « texte » : le libellé seul, sans pilule ni pictogramme (lignes d'actions
+   *  du Journal). */
+  textStyle?: import('react-native').StyleProp<import('react-native').TextStyle>;
 }) {
   const { t } = useSettings();
   return (
@@ -47,9 +51,11 @@ export function ShareButton({
       accessibilityRole="button"
       accessibilityLabel={label ? t.common.shareLabel(label) : t.common.share}
       hitSlop={8}
-      style={[label ? styles.pill : styles.icon, disabled && styles.disabled]}
+      style={[textStyle ? styles.text : label ? styles.pill : styles.icon, disabled && styles.disabled]}
     >
-      {label ? (
+      {textStyle ? (
+        <Text style={textStyle}>{label ?? t.common.share}</Text>
+      ) : label ? (
         <View style={styles.pillInner}>
           <ShareGlyph size={15} />
           <Text style={styles.pillText}>{label}</Text>
@@ -79,5 +85,6 @@ const styles = StyleSheet.create({
     color: colors.accent,
   },
   icon: { padding: 2 },
+  text: { paddingVertical: 6 },
   disabled: { opacity: 0.4 },
 });

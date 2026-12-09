@@ -16,7 +16,20 @@ import { colors, border, glass, layout } from '@/theme';
 import { fonts } from '@/fonts';
 
 /** Bouton « i » posé à côté de l'étoile des favoris. */
-export function ProfileButton({ name, onPress, size = 18 }: { name: string; onPress: () => void; size?: number }) {
+export function ProfileButton({
+  name,
+  onPress,
+  size = 18,
+  text,
+  textStyle,
+}: {
+  name: string;
+  onPress: () => void;
+  size?: number;
+  /** Variante « texte » (ligne d'actions du Journal) : affiche ce mot au lieu du « i ». */
+  text?: string;
+  textStyle?: import('react-native').StyleProp<import('react-native').TextStyle>;
+}) {
   const { t } = useSettings();
   return (
     <PressableScale
@@ -29,13 +42,14 @@ export function ProfileButton({ name, onPress, size = 18 }: { name: string; onPr
       hitSlop={8}
       accessibilityRole="button"
       accessibilityLabel={t.profile.open(name)}
-      style={{ padding: 2 }}
+      style={text ? { paddingVertical: 6 } : { padding: 2 }}
     >
+      {text ? <Text style={textStyle}>{text}</Text> : (
       <Svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke={colors.accent} strokeWidth={2}>
         <Circle cx={12} cy={12} r={10} />
         <Path d="M12 11v6" strokeLinecap="round" />
         <Circle cx={12} cy={7.5} r={0.6} fill={colors.accent} />
-      </Svg>
+      </Svg>)}
     </PressableScale>
   );
 }

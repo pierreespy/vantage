@@ -9,7 +9,7 @@
  */
 import { useSettings } from '@/state/settings';
 import React, { useCallback, useRef } from 'react';
-import { Animated, Pressable, StyleProp, TextStyle } from 'react-native';
+import { Animated, Pressable, StyleProp, Text, TextStyle, View } from 'react-native';
 import { colors, border } from '@/theme';
 import { duration, easing } from '@/lib/motion';
 import { hapticError, hapticSuccess } from '@/lib/haptics';
@@ -19,12 +19,17 @@ export function FavoriteStar({
   onToggle,
   style,
   label,
+  caption,
+  captionStyle,
 }: {
   followed: boolean;
   /** Bascule le favori ; renvoie `false` si l'action a été refusée. */
   onToggle: () => boolean;
   style?: StyleProp<TextStyle>;
   label?: string;
+  /** Mot affiché à droite de l'étoile (« Suivre » / « Suivi »), dans la ligne d'actions. */
+  caption?: string;
+  captionStyle?: StyleProp<TextStyle>;
 }) {
   const { t } = useSettings();
   const scale = useRef(new Animated.Value(1)).current;
@@ -59,7 +64,8 @@ export function FavoriteStar({
   };
 
   return (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? t.common.favorite} hitSlop={8}>
+    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label ?? t.common.favorite} accessibilityState={{ selected: followed }} hitSlop={8}>
+      <View style={caption ? { flexDirection: 'row', alignItems: 'baseline', gap: 4 } : undefined}>
       <Animated.Text
         style={[
           style,
@@ -74,6 +80,10 @@ export function FavoriteStar({
       >
         ★
       </Animated.Text>
+      {caption ? (
+        <Text style={[captionStyle, followed && { color: colors.accent }]}>{caption}</Text>
+      ) : null}
+      </View>
     </Pressable>
   );
 }

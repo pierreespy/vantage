@@ -1,6 +1,8 @@
 /**
- * Sélecteur MedTech / Biotech / Digital Health — pilule segmentée compacte (en-tête du Journal,
- * Réglages). Change le thème de veille, donc l'édition chargée par EditionProvider.
+ * Sélecteur MedTech / Biotech / Digital Health — rubriques en capitales espacées, la
+ * rubrique active soulignée d'un filet pétrole (comme les onglets d'un quotidien), sans
+ * pilule. En-tête du Journal et Réglages. Change le thème de veille, donc l'édition
+ * chargée par EditionProvider.
  */
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
@@ -8,7 +10,7 @@ import { useSettings } from '../state/settings';
 import { THEMES } from '../i18n/strings';
 import { PressableScale } from './PressableScale';
 import { hapticTap } from '../lib/haptics';
-import { colors, border, glass } from '../theme';
+import { colors, space, type as typeScale } from '../theme';
 import { fonts } from '../fonts';
 
 export function ThemeSwitch({ stretch = false }: { stretch?: boolean }) {
@@ -26,11 +28,12 @@ export function ThemeSwitch({ stretch = false }: { stretch?: boolean }) {
               hapticTap();
               setTheme(code);
             }}
-            style={[styles.item, stretch && { flex: 1 }, active && styles.itemActive]}
+            style={styles.item}
             accessibilityRole="button"
             accessibilityState={{ selected: active }}
           >
             <Text style={[styles.text, active && styles.textActive]}>{label}</Text>
+            <View style={[styles.underline, active && styles.underlineActive]} />
           </PressableScale>
         );
       })}
@@ -39,25 +42,17 @@ export function ThemeSwitch({ stretch = false }: { stretch?: boolean }) {
 }
 
 const styles = StyleSheet.create({
-  wrap: {
-    flexDirection: 'row',
-    alignSelf: 'center',
-    padding: 3,
-    gap: 3,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: border.accentStrong,
-    backgroundColor: glass.accentFillFaint,
-  },
-  stretch: { alignSelf: 'stretch' },
-  item: { paddingHorizontal: 10, paddingVertical: 5, borderRadius: 100, alignItems: 'center' },
-  itemActive: { backgroundColor: colors.accent },
+  wrap: { flexDirection: 'row', alignSelf: 'center', gap: space.xxl },
+  stretch: { alignSelf: 'flex-start' },
+  item: { paddingTop: space.s, alignItems: 'center' },
   text: {
     fontFamily: fonts.archivoBold,
-    fontSize: 10,
-    letterSpacing: 0.6,
+    fontSize: typeScale.label.fontSize,
+    letterSpacing: typeScale.label.letterSpacing,
     textTransform: 'uppercase',
-    color: colors.accent,
+    color: colors.ink50,
   },
-  textActive: { color: colors.paper },
+  textActive: { color: colors.ink },
+  underline: { height: 1.5, alignSelf: 'stretch', marginTop: space.xs + 1, backgroundColor: 'transparent' },
+  underlineActive: { backgroundColor: colors.accent },
 });

@@ -1,6 +1,6 @@
 /**
  * Scrolling ticker (marquee) — the design's continuously-looping band of the day's
- * MedTech moves. Each chip is an ink pill: COMPANY · value · symbol, the symbol telling
+ * MedTech moves, set like a stock-quote strip on paper: symbol · COMPANY · value, the symbol telling
  * the kind of move (see TICKER_KINDS): ↑ levée, ⇄ M&A, ✓ réglementaire, ◆ avancée tech /
  * clinique, ✦ naissance. The row is duplicated and translated so the loop is seamless.
  */
@@ -31,9 +31,9 @@ function Chip({ item }: { item: TickerItem }) {
   const k = tickerKind(item.kind);
   return (
     <View style={styles.chip}>
+      <Text style={[styles.chipDelta, { color: k.legend }]}>{k.symbol} </Text>
       <Text style={styles.chipText}>{item.company} </Text>
-      <Text style={styles.chipAmount}>{item.amount} </Text>
-      <Text style={[styles.chipDelta, { color: k.chip }]}>{k.symbol}</Text>
+      <Text style={styles.chipAmount}>{item.amount}</Text>
     </View>
   );
 }
@@ -85,16 +85,13 @@ const styles = StyleSheet.create({
   viewport: { overflow: 'hidden' },
   track: { flexDirection: 'row' },
   set: { flexDirection: 'row' },
+  // Bande de cotations sur papier : pas de pastilles, des valeurs séparées par l'espace.
   chip: {
     flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: colors.ink,
-    paddingHorizontal: 8,
-    paddingVertical: 4,
-    borderRadius: 5,
-    marginRight: 8,
+    alignItems: 'baseline',
+    marginRight: 22,
   },
-  chipText: { fontFamily: fonts.mono, fontSize: 11, color: colors.paper },
-  chipAmount: { fontFamily: fonts.monoSemi, fontSize: 11, color: colors.paper },
+  chipText: { fontFamily: fonts.monoMed, fontSize: 11, color: colors.ink },
+  chipAmount: { fontFamily: fonts.mono, fontSize: 11, color: colors.accent },
   chipDelta: { fontFamily: fonts.mono, fontSize: 11 },
 });
