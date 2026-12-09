@@ -5,8 +5,8 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
 
 ## À savoir avant d'éditer
 
-- App **entièrement native**. **4 onglets** dans une barre flottante en pilule
-  (`src/components/FloatingTabBar.tsx`) :
+- App **entièrement native**. **4 onglets** dans une barre plate en bas d'écran (mots en
+  capitales, filet encre, filet pétrole sous l'onglet actif — `src/components/FloatingTabBar.tsx`) :
   - `Journal` (`app/(tabs)/index.tsx`), `Favoris` (`app/(tabs)/favoris.tsx`),
     `Mot du jour` (`app/(tabs)/mot-du-jour.tsx`), `Réglages` (`app/(tabs)/reglages.tsx`).
 - **Réglages, langue & thème** : `SettingsProvider` (`src/state/settings.tsx`, AsyncStorage)
@@ -43,6 +43,14 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
   pour apparaître avant même que la routine ne l'ajoute. Côté `vantage-content` :
   `remember-word.mjs` accumule le `word` complet dans `words.json` (dédup par terme, **sans
   rétention**) — distinct de `recent-words.json` (anti-répétition, 30 j).
+- **Direction visuelle « quotidien classique »** : pas de cartes ni de pastilles. On
+  sépare par des **filets** et par l'espace : intertitres centrés entre filets
+  (`SectionRule`), double filet sous les titres d'écran (`DoubleRule`), ligne de
+  métadonnées (`MetaLine`), actions en petites capitales sous chaque article
+  (`ArticleActions` : Fiche · Partager · ★ Suivre) — tout dans `src/components/Editorial.tsx`.
+  **Une seule famille : Source Serif 4** (les alias `archivo*`/`mono*` de `fonts.ts` pointent
+  sur ses graisses). Bandeau de cotations : pictogrammes au trait (`TickerIcon`, `Ticker.tsx`).
+  Tokens `rule`, `space`, `type`, `layout.readingWidth` (colonne de lecture 680 sur iPad) dans `theme.ts`.
 - **Design tokens** : toujours passer par `src/theme.ts` (couleurs/bordures) et
   `src/fonts.ts` (alias de polices `fonts.serifBold`, `fonts.mono`, …). Ne pas coder
   les couleurs/polices en dur dans les écrans.
@@ -77,8 +85,8 @@ maquettes Claude Design « Vantage App iOS ». Voir **`README.md`** pour le dét
 - **Badge « IA »** : `useEdition().usesAI(name)` (dans `EditionProvider`) combine la liste
   curée `src/data/aiStartups.ts` et les sociétés qu'une édition marque `ai: true`
   (accumulées + persistées). Affiché dans le Journal (`app/(tabs)/index.tsx`) et sur les
-  cartes Favoris (`app/(tabs)/favoris.tsx`). Badge en claret pour le distinguer des
-  badges secteur (texte accent) et série (fond encre).
+  entrées Favoris (`app/(tabs)/favoris.tsx`) : le mot « IA » en claret dans la ligne de
+  métadonnées (`MetaLine`), sans pastille.
 - **Partage (cartes)** : bouton « Partager » sur la une (lead, icône), le Deal du jour,
   chaque Brève (icône) et le Mot du jour. Génère à la volée une **carte carrée 1080×1080**
   (`src/components/ShareCard.tsx`, types `deal`/`lead`/`breve`/`mot` — le lead réutilise le

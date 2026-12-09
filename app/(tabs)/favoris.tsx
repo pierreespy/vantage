@@ -40,7 +40,7 @@ import { useEdition } from '@/content/EditionProvider';
 import { useStartupNews } from '@/content/NewsProvider';
 import { useAccess } from '@/content/AccessProvider';
 import { config } from '@/config';
-import { colors, border, glass, layout } from '@/theme';
+import { colors, border, glass, layout, rule, space, type as typeScale } from '@/theme';
 import { fonts } from '@/fonts';
 import { hapticError, hapticSuccess, hapticTap, hapticMedium } from '@/lib/haptics';
 import { FadeInView } from '@/components/FadeInView';
@@ -48,7 +48,7 @@ import { PressableScale } from '@/components/PressableScale';
 import { useSheetDrag } from '@/lib/useSheetDrag';
 import { ProfileButton } from '@/components/StartupProfileSheet';
 import { useProfiles } from '@/content/ProfilesProvider';
-import { SignalBadge } from '@/components/SignalBadge';
+import { DoubleRule, Kicker, MetaLine } from '@/components/Editorial';
 
 const openLink = (url: string) => WebBrowser.openBrowserAsync(url).catch(() => {});
 
@@ -81,38 +81,6 @@ function limitReachedMessage(tier: Tier, limit: number, t: Strings): string {
 }
 
 /** Small vector padlock, tinted, drawn to match the design (no emoji). */
-function LockIcon({ color, size = 1 }: { color: string; size?: number }) {
-  return (
-    <View style={{ width: 14 * size, height: 16 * size }}>
-      <View
-        style={{
-          position: 'absolute',
-          top: 0,
-          left: 2.5 * size,
-          width: 9 * size,
-          height: 8 * size,
-          borderWidth: 2 * size,
-          borderColor: color,
-          borderBottomWidth: 0,
-          borderTopLeftRadius: 5 * size,
-          borderTopRightRadius: 5 * size,
-        }}
-      />
-      <View
-        style={{
-          position: 'absolute',
-          bottom: 0,
-          left: 0,
-          width: 14 * size,
-          height: 10 * size,
-          backgroundColor: color,
-          borderRadius: 2 * size,
-        }}
-      />
-    </View>
-  );
-}
-
 export default function FavorisScreen() {
   const insets = useSafeAreaInsets();
   const { followed, isFollowed, toggle, customStartups, addCustomStartup, limit, tier, unlockExtended } =
@@ -193,12 +161,13 @@ export default function FavorisScreen() {
                 setAddOpen(true);
               }}
               style={styles.addBtn}
-              activeScale={0.88}
+              activeScale={0.94}
               haptic={false}
+              hitSlop={10}
               accessibilityRole="button"
               accessibilityLabel={f.add}
             >
-              <Text style={styles.addPlus}>+</Text>
+              <Text style={styles.addText}>+ {f.addShort}</Text>
             </PressableScale>
           </View>
         </View>
@@ -218,43 +187,19 @@ export default function FavorisScreen() {
                   if (!on) hapticTap();
                   setSector(s);
                 }}
-                style={[styles.chip, on && styles.chipOn]}
-                activeScale={0.93}
+                style={styles.chip}
+                activeScale={0.95}
                 haptic={false}
+                accessibilityState={{ selected: on }}
               >
                 <Text style={[styles.chipText, on && styles.chipTextOn]}>{f.sectors[s] ?? s}</Text>
+                <View style={[styles.chipMark, on && styles.chipMarkOn]} />
               </PressableScale>
             );
           })}
         </ScrollView>
+        <DoubleRule style={{ marginTop: space.xs }} />
       </View>
-
-      {/* TIER BANNER — only while restricted; the door to the extended tier. */}
-      {tier === 'restricted' ? (
-        <PressableScale
-          onPress={() => {
-            hapticMedium();
-            setUnlockOpen(true);
-          }}
-          style={styles.tierBanner}
-          activeScale={0.985}
-          haptic={false}
-          accessibilityRole="button"
-          accessibilityLabel={f.unlockExtended}
-        >
-          <LockIcon color={colors.accent} />
-          <View style={{ flex: 1 }}>
-            <Text style={styles.tierTitle}>{f.tierTitle(limit)}</Text>
-            <Text style={styles.tierSub}>{f.tierSub(EXTENDED_LIMIT)}</Text>
-            <View style={styles.progressRow}>
-              {Array.from({ length: EXTENDED_LIMIT }).map((_, i) => (
-                <View key={i} style={[styles.seg, i < followed.length && styles.segOn]} />
-              ))}
-            </View>
-          </View>
-          <Text style={styles.tierChevron}>›</Text>
-        </PressableScale>
-      ) : null}
 
       {/* LIST */}
       <ScrollView
@@ -263,18 +208,21 @@ export default function FavorisScreen() {
         showsVerticalScrollIndicator={false}
       >
         {cards.length === 0 ? (
-          <Text style={styles.emptyList}>{f.empty(f.sectors[sector] ?? sector)}</Text>
+          <View style={styles.empty}>
+            <Text style={styles.emptyTitle}>{f.emptyTitle}</Text>
+            <Text style={styles.emptyList}>{f.empty(f.sectors[sector] ?? sector)}</Text>
+          </View>
         ) : (
           cards.map((f, i) => (
             // La cascade rejoue quand le filtre secteur change : la liste se « recompose ».
             <FadeInView key={f.name} index={i} replayKey={sector}>
-              <FavoriteCard startup={f} />
+              <FavoriteCard startup={f} first={i === 0} />
             </FadeInView>
           ))
         )}
 
         {tier === 'restricted' && remaining > 0 ? (
-          <UpsellLocked remaining={remaining} onPress={() => setUnlockOpen(true)} />
+          <UpsellLocked remaining={remaining} limit={limit} followed={followed.length} onPress={() => { hapticMedium(); setUnlockOpen(true); }} />
         ) : null}
       </ScrollView>
 
@@ -304,7 +252,7 @@ export default function FavorisScreen() {
   );
 }
 
-function FavoriteCard({ startup }: { startup: Startup }) {
+function FavoriteCard({ startup, first }: { startup: Startup; first: boolean }) {
   const { newsFor } = useStartupNews();
   const { usesAI } = useEdition();
   const { toggle } = useFavorites();
@@ -332,40 +280,26 @@ function FavoriteCard({ startup }: { startup: Startup }) {
   };
 
   return (
-    <View style={styles.card}>
-      <View style={styles.cardHead}>
-        <View style={styles.nameRow}>
-          <PressableScale
-            onPress={confirmRemove}
-            activeScale={0.85}
-            hitSlop={12}
-            accessibilityRole="button"
-            accessibilityLabel={t.favoris.removeLabel(startup.name)}
-          >
-            <Text style={styles.star}>★</Text>
-          </PressableScale>
-          <Text style={styles.name}>{startup.name}</Text>
-          <ProfileButton name={startup.name} onPress={() => openProfile(startup.name)} />
-        </View>
+    <View style={[styles.card, !first && styles.cardRuled]}>
+      <View style={styles.nameRow}>
+        <Text style={styles.name}>{startup.name}</Text>
+        <ProfileButton name={startup.name} onPress={() => openProfile(startup.name)} text={t.journal.profile} textStyle={styles.cardAction} />
+        <PressableScale
+          onPress={confirmRemove}
+          activeScale={0.9}
+          hitSlop={12}
+          accessibilityRole="button"
+          accessibilityLabel={t.favoris.removeLabel(startup.name)}
+        >
+          <Text style={[styles.cardAction, { color: colors.accent }]}>★ {t.journal.following}</Text>
+        </PressableScale>
       </View>
 
-      {startup.sector || startup.stage || ai ? (
-        <View style={styles.metaRow}>
-          {startup.sector ? <Text style={styles.sector}>{t.favoris.sectors[startup.sector] ?? startup.sector}</Text> : null}
-          {startup.stage ? (
-            <View style={styles.stageBadge}>
-              <Text style={styles.stageText}>{startup.stage}</Text>
-            </View>
-          ) : null}
-          {ai ? (
-            <View style={[styles.stageBadge, styles.aiBadge]}>
-              <Text style={styles.stageText}>{t.common.ai}</Text>
-            </View>
-          ) : null}
-        </View>
-      ) : null}
-
-      <View style={styles.cardDivider} />
+      <MetaLine
+        parts={[startup.sector ? t.favoris.sectors[startup.sector] ?? startup.sector : null, startup.stage]}
+        ai={ai}
+        style={styles.metaRow}
+      />
 
       {news.length === 0 ? (
         <Text style={styles.noNews}>{t.favoris.noNews}</Text>
@@ -375,16 +309,11 @@ function FavoriteCard({ startup }: { startup: Startup }) {
             key={n.url + i}
             onPress={() => openLink(n.url)}
             style={[styles.newsItem, i > 0 && styles.newsItemDivided]}
-            activeScale={0.985}
+            activeScale={0.99}
             accessibilityRole="link"
           >
             <Text style={styles.newsTitle}>{n.title}</Text>
-            <View style={styles.newsMetaRow}>
-              {n.signalType ? <SignalBadge type={n.signalType} /> : null}
-              <Text style={styles.newsMeta}>
-                {n.source} · {n.date}
-              </Text>
-            </View>
+            <MetaLine signal={n.signalType} parts={[n.source, n.date]} style={styles.newsMeta} />
           </PressableScale>
         ))
       )}
@@ -394,31 +323,21 @@ function FavoriteCard({ startup }: { startup: Startup }) {
 
 /** The locked "upsell" card: what the extended tier would unlock, with stacked ghost
  *  slots peeking out below. Tapping it opens the unlock sheet. Restricted tier only. */
-function UpsellLocked({ remaining, onPress }: { remaining: number; onPress: () => void }) {
+function UpsellLocked({ remaining, limit, followed, onPress }: { remaining: number; limit: number; followed: number; onPress: () => void }) {
   const { t } = useSettings();
   return (
     <PressableScale
       onPress={onPress}
-      style={styles.upsellWrap}
-      activeScale={0.98}
+      style={styles.upsell}
+      activeScale={0.99}
       haptic={false}
       accessibilityRole="button"
       accessibilityLabel={t.favoris.upsellLabel(remaining)}
     >
-      <View style={styles.upsellMain}>
-        <View style={styles.upsellIcon}>
-          <LockIcon color={colors.paper} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <Text style={styles.upsellTitle}>{t.favoris.upsellTitle(remaining)}</Text>
-          <Text style={styles.upsellSub}>{t.favoris.upsellSub}</Text>
-        </View>
-        <View style={styles.upsellBadge}>
-          <Text style={styles.upsellBadgeText}>+{remaining}</Text>
-        </View>
-      </View>
-      <View style={styles.ghost1} />
-      <View style={styles.ghost2} />
+      <Kicker color={colors.ink60}>{t.favoris.tierTitle(limit)}  ·  {followed}/{limit}</Kicker>
+      <Text style={styles.upsellTitle}>{t.favoris.upsellTitle(remaining)}</Text>
+      <Text style={styles.upsellSub}>{t.favoris.tierSub(EXTENDED_LIMIT)}</Text>
+      <Text style={styles.upsellCta}>{t.favoris.unlockCta} ›</Text>
     </PressableScale>
   );
 }
@@ -737,7 +656,7 @@ function AddFavoriteSheet({
                     haptic={false}
                     accessibilityRole="button"
                   >
-                    <Text style={[styles.followText, { color: on ? colors.accent : colors.paper }]}>
+                    <Text style={[styles.followText, { color: on ? colors.accent : colors.ink }]}>
                       {on ? t.favoris.followed : t.favoris.follow}
                     </Text>
                   </PressableScale>
@@ -758,7 +677,7 @@ function AddFavoriteSheet({
                   activeScale={0.92}
                   accessibilityRole="button"
                 >
-                  <Text style={[styles.followText, { color: colors.paper }]}>{t.favoris.verify}</Text>
+                  <Text style={[styles.followText, { color: colors.ink }]}>{t.favoris.verify}</Text>
                 </PressableScale>
               </View>
             ) : null}
@@ -771,498 +690,90 @@ function AddFavoriteSheet({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
+  header: { paddingHorizontal: space.page, width: '100%', maxWidth: layout.readingWidth + 2 * space.page, alignSelf: 'center' },
+  eyebrow: { fontFamily: fonts.mono, fontSize: typeScale.meta.fontSize, letterSpacing: typeScale.meta.letterSpacing, textTransform: 'uppercase', color: colors.ink60, marginBottom: space.xxs },
+  titleRow: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  titleActions: { flexDirection: 'row', alignItems: 'baseline', gap: space.l, paddingBottom: space.s },
+  h1: { fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 40, color: colors.ink, letterSpacing: -0.3 },
+  resetBtn: { paddingVertical: space.xs },
+  resetText: { fontFamily: fonts.serif, fontSize: 15, color: colors.claret },
+  addBtn: { paddingVertical: space.xs },
+  addText: { fontFamily: fonts.serifSemi, fontSize: 16, color: colors.accent },
 
-  // header
-  header: { paddingHorizontal: 20, paddingBottom: 2 },
-  eyebrow: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: colors.ink60,
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-end',
-    justifyContent: 'space-between',
-    marginTop: 4,
-  },
-  titleActions: { flexDirection: 'row', alignItems: 'center' },
-  h1: {
-    fontFamily: fonts.serifBold,
-    fontSize: 30,
-    color: colors.ink,
-    letterSpacing: -0.15,
-  },
-  resetBtn: { marginRight: 12, marginBottom: 6 },
-  resetText: {
-    fontFamily: fonts.archivoSemi,
-    fontSize: 10.5,
-    letterSpacing: 0.5,
-    textTransform: 'uppercase',
-    color: colors.ink50,
-  },
-  addBtn: {
-    width: 38,
-    height: 38,
-    borderRadius: 19,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  addPlus: {
-    color: colors.paper,
-    fontFamily: fonts.archivo,
-    fontSize: 26,
-    lineHeight: 30,
-    marginTop: -2,
-  },
-  chips: { gap: 8, marginTop: 16, paddingRight: 20 },
-  chip: {
-    paddingHorizontal: 15,
-    paddingVertical: 8,
-    borderRadius: 6,
-    borderWidth: 1,
-    borderColor: border.firm,
-  },
-  chipOn: { backgroundColor: colors.ink, borderColor: colors.ink },
-  chipText: {
-    fontFamily: fonts.archivoSemi,
-    fontSize: 12.5,
-    color: colors.ink70,
-  },
-  chipTextOn: { color: colors.paper },
+  // filtres : rubriques soulignées, comme le sélecteur de thème
+  chips: { gap: space.xl, paddingTop: space.s },
+  chip: { paddingTop: space.xs, alignItems: 'center' },
+  chipText: { fontFamily: fonts.archivoBold, fontSize: typeScale.label.fontSize, letterSpacing: typeScale.label.letterSpacing, textTransform: 'uppercase', color: colors.ink50 },
+  chipTextOn: { color: colors.ink },
+  chipMark: { height: 1.5, alignSelf: 'stretch', marginTop: space.xs + 1 },
+  chipMarkOn: { backgroundColor: colors.accent },
 
-  // tier banner
-  tierBanner: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 12,
-    marginHorizontal: 20,
-    marginTop: 16,
-    paddingVertical: 13,
-    paddingHorizontal: 15,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: border.accent,
-    backgroundColor: glass.accentTint,
-  },
-  tierTitle: {
-    fontFamily: fonts.serifSemi,
-    fontSize: 14,
-    color: colors.ink,
-  },
-  tierSub: {
-    fontFamily: fonts.archivoSemi,
-    fontSize: 12,
-    color: colors.accent,
-    marginTop: 2,
-  },
-  progressRow: { flexDirection: 'row', gap: 3, marginTop: 9 },
-  seg: { flex: 1, height: 4, borderRadius: 2, backgroundColor: border.accentStrong },
-  segOn: { backgroundColor: colors.accent },
-  tierChevron: {
-    fontFamily: fonts.serifBold,
-    fontSize: 22,
-    color: colors.accent,
-    alignSelf: 'flex-start',
-  },
+  list: { paddingHorizontal: space.page, paddingTop: space.xxl, paddingBottom: 132, width: '100%', maxWidth: layout.readingWidth + 2 * space.page, alignSelf: 'center' },
+  empty: { paddingVertical: space.section, alignItems: 'center', gap: space.s },
+  emptyTitle: { fontFamily: fonts.serifBold, fontSize: 22, lineHeight: 27, color: colors.ink, textAlign: 'center' },
+  emptyList: { fontFamily: fonts.serifItalic, fontSize: 16, lineHeight: 23, color: colors.ink60, textAlign: 'center', maxWidth: 300 },
 
-  // list
-  list: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 128 },
-  emptyList: {
-    fontFamily: fonts.serifItalic,
-    fontSize: 14.5,
-    color: colors.ink50,
-    marginTop: 8,
-    lineHeight: 22,
-  },
+  // une entrée par startup suivie : pas de carte, un filet entre deux sociétés
+  card: { paddingBottom: space.xxl },
+  cardRuled: { borderTopWidth: rule.thin, borderTopColor: rule.ink, paddingTop: space.l },
+  nameRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.l },
+  name: { flex: 1, fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 31, color: colors.ink, letterSpacing: -0.3 },
+  cardAction: { fontFamily: fonts.archivoSemi, fontSize: typeScale.meta.fontSize, letterSpacing: typeScale.meta.letterSpacing + 0.4, textTransform: 'uppercase', color: colors.ink60 },
+  metaRow: { marginTop: space.xs, marginBottom: space.s },
+  noNews: { fontFamily: fonts.serifItalic, fontSize: 15, lineHeight: 21, color: colors.ink50, marginTop: space.s },
+  newsItem: { paddingVertical: space.m },
+  newsItemDivided: { borderTopWidth: rule.hairWidth, borderTopColor: rule.hair },
+  newsTitle: { fontFamily: fonts.serifSemi, ...typeScale.title, color: colors.ink },
+  newsMeta: { marginTop: space.xs + 2 },
 
-  // card
-  card: {
-    borderWidth: 1,
-    borderColor: border.faint,
-    backgroundColor: colors.white,
-    borderRadius: 8,
-    padding: 15,
-    paddingHorizontal: 16,
-    marginBottom: 14,
-  },
-  cardHead: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    justifyContent: 'space-between',
-  },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flex: 1 },
-  star: { color: colors.accent, fontSize: 15, lineHeight: 20 },
-  name: {
-    fontFamily: fonts.serifBold,
-    fontSize: 20,
-    color: colors.ink,
-    lineHeight: 21,
-    flexShrink: 1,
-  },
-  metaRow: { flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 9 },
-  sector: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 10,
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-    color: colors.accent,
-  },
-  stageBadge: {
-    backgroundColor: colors.ink,
-    paddingHorizontal: 7,
-    paddingVertical: 4,
-    borderRadius: 3,
-  },
-  stageText: {
-    fontFamily: fonts.mono,
-    fontSize: 9,
-    letterSpacing: 0.9,
-    textTransform: 'uppercase',
-    color: colors.paper,
-  },
-  // "IA" badge — reuses the stage-badge sizing, only swapping in the claret fill so it
-  // reads as distinct from the ink stage badge and the accent sector text.
-  aiBadge: { backgroundColor: colors.claret },
-  cardDivider: { height: 1, backgroundColor: border.faint, marginVertical: 14 },
-  noNews: {
-    fontFamily: fonts.serifItalic,
-    fontSize: 12.5,
-    color: colors.ink50,
-  },
-  newsItem: { paddingVertical: 2 },
-  newsItemDivided: {
-    borderTopWidth: 1,
-    borderTopColor: border.faint,
-    marginTop: 10,
-    paddingTop: 11,
-  },
-  newsTitle: {
-    fontFamily: fonts.serifSemi,
-    fontSize: 14.5,
-    lineHeight: 19,
-    color: colors.ink,
-  },
-  newsMetaRow: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 6 },
-  newsMeta: {
-    fontFamily: fonts.mono,
-    fontSize: 9,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: colors.ink50,
-  },
+  // invitation à la version étendue : un encart sous filet épais, en fin de liste
+  upsell: { borderTopWidth: rule.heavy, borderTopColor: rule.ink, paddingTop: space.m, marginTop: space.s, gap: space.xs },
+  upsellTitle: { fontFamily: fonts.serifBold, fontSize: 22, lineHeight: 27, color: colors.ink, marginTop: space.xs },
+  upsellSub: { fontFamily: fonts.serifItalic, fontSize: 15, lineHeight: 21, color: colors.ink60 },
+  upsellCta: { fontFamily: fonts.serifSemi, fontSize: 16, color: colors.accent, marginTop: space.s },
 
-  // upsell (locked)
-  upsellWrap: { marginTop: 2 },
-  upsellMain: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 13,
-    padding: 15,
-    borderRadius: 8,
-    borderWidth: 1,
-    borderColor: border.accentStrong,
-    backgroundColor: glass.accentFill,
-  },
-  upsellIcon: {
-    width: 40,
-    height: 40,
-    borderRadius: 8,
-    backgroundColor: colors.accent,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  upsellTitle: {
-    fontFamily: fonts.serifBold,
-    fontSize: 16,
-    color: colors.ink,
-    lineHeight: 18,
-  },
-  upsellSub: {
-    fontFamily: fonts.mono,
-    fontSize: 9.5,
-    letterSpacing: 1.1,
-    textTransform: 'uppercase',
-    color: colors.accent,
-    marginTop: 4,
-  },
-  upsellBadge: {
-    backgroundColor: colors.accent,
-    paddingHorizontal: 11,
-    paddingVertical: 7,
-    borderRadius: 6,
-  },
-  upsellBadgeText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 15,
-    color: colors.paper,
-  },
-  ghost1: {
-    height: 10,
-    marginTop: -1,
-    marginHorizontal: 12,
-    backgroundColor: glass.accentTint,
-    borderWidth: 1,
-    borderTopWidth: 0,
-    borderColor: border.accent,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-  },
-  ghost2: {
-    height: 8,
-    marginTop: -1,
-    marginHorizontal: 24,
-    backgroundColor: glass.accentFillFaint,
-    borderWidth: 1,
-    borderTopWidth: 0,
-    borderColor: border.accentFaint,
-    borderBottomLeftRadius: 8,
-    borderBottomRightRadius: 8,
-  },
-
-  // sheets (shared)
+  // feuilles (débloquer, ajouter)
   scrim: { flex: 1, backgroundColor: glass.scrim, justifyContent: 'flex-end', alignItems: 'center' },
-  sheet: {
-    width: '100%',
-    maxWidth: layout.maxSheetWidth,
-    backgroundColor: colors.paper,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingTop: 12,
-    paddingHorizontal: 24,
-    paddingBottom: 28,
-    maxHeight: '88%',
-  },
-  // Wide touch zone around the grabber so it's easy to grab and drag the sheet down.
-  grabZone: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 14, paddingBottom: 18 },
-  grabber: {
-    width: 38,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: border.firm,
-  },
+  sheet: { width: '100%', maxWidth: layout.maxSheetWidth, backgroundColor: colors.paper, borderTopLeftRadius: 12, borderTopRightRadius: 12, paddingHorizontal: space.xxl, paddingBottom: space.section },
+  grabZone: { alignSelf: 'stretch', alignItems: 'center', paddingTop: space.m, paddingBottom: space.l },
+  grabber: { width: 36, height: 4, borderRadius: 2, backgroundColor: border.firm },
 
-  // unlock sheet
-  unlockTitle: {
-    fontFamily: fonts.serifBold,
-    fontSize: 26,
-    color: colors.ink,
-    letterSpacing: -0.2,
-  },
-  unlockCopy: {
-    fontFamily: fonts.archivo,
-    fontSize: 14,
-    lineHeight: 22,
-    color: colors.ink70,
-    marginTop: 12,
-  },
-  linkedinBtn: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 9,
-    backgroundColor: colors.accent,
-    borderRadius: 100,
-    paddingVertical: 15,
-    paddingHorizontal: 18,
-    marginTop: 20,
-  },
-  linkedinBadge: {
-    width: 18,
-    height: 18,
-    borderRadius: 3,
-    backgroundColor: colors.paper,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  linkedinBadgeText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 11,
-    color: colors.accent,
-  },
-  linkedinText: {
-    flexShrink: 1,
-    fontFamily: fonts.archivoSemi,
-    fontSize: 14,
-    color: colors.paper,
-  },
-  codeLabel: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.6,
-    textTransform: 'uppercase',
-    color: colors.ink60,
-    marginTop: 22,
-  },
-  codeInput: {
-    backgroundColor: colors.white,
-    borderWidth: 1,
-    borderColor: border.bold,
-    borderRadius: 8,
-    paddingHorizontal: 16,
-    paddingVertical: 15,
-    fontFamily: fonts.archivo,
-    fontSize: 15,
-    color: colors.ink,
-    marginTop: 8,
-  },
-  codeInputError: { borderColor: colors.claret },
-  errRow: { flexDirection: 'row', alignItems: 'center', gap: 7, marginTop: 9 },
-  errDot: {
-    width: 16,
-    height: 16,
-    borderRadius: 8,
-    backgroundColor: colors.claret,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  errDotText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 11,
-    color: colors.paper,
-    lineHeight: 13,
-  },
-  errText: {
-    fontFamily: fonts.archivoMed,
-    fontSize: 12.5,
-    color: colors.claret,
-  },
-  unlockBtn: {
-    backgroundColor: colors.ink,
-    borderRadius: 8,
-    paddingVertical: 17,
-    alignItems: 'center',
-    marginTop: 14,
-  },
-  unlockBtnDisabled: { opacity: 0.4 },
-  unlockBtnText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 14,
-    letterSpacing: 1.4,
-    color: colors.paper,
-  },
+  unlockTitle: { fontFamily: fonts.serifBold, fontSize: 28, lineHeight: 33, color: colors.ink, letterSpacing: -0.3 },
+  unlockCopy: { fontFamily: fonts.serif, ...typeScale.body, color: colors.ink80, marginTop: space.s, marginBottom: space.l },
+  linkedinBtn: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, borderTopWidth: rule.hairWidth, borderBottomWidth: rule.hairWidth, borderColor: rule.hair, marginBottom: space.xl },
+  linkedinBadge: { width: 22, height: 22, borderRadius: 3, backgroundColor: colors.accent, alignItems: 'center', justifyContent: 'center' },
+  linkedinBadgeText: { fontFamily: fonts.serifBold, fontSize: 13, color: colors.paper },
+  linkedinText: { flex: 1, fontFamily: fonts.serifSemi, fontSize: 16, color: colors.accent },
+  codeLabel: { fontFamily: fonts.archivoBold, fontSize: typeScale.label.fontSize, letterSpacing: typeScale.label.letterSpacing, textTransform: 'uppercase', color: colors.ink60, marginBottom: space.xs },
+  codeInput: { borderBottomWidth: rule.thin, borderBottomColor: rule.ink, paddingVertical: space.s, fontFamily: fonts.serifSemi, fontSize: 22, letterSpacing: 2, color: colors.ink },
+  codeInputError: { borderBottomColor: colors.claret },
+  errRow: { flexDirection: 'row', alignItems: 'center', gap: space.s, marginTop: space.s },
+  errDot: { display: 'none' },
+  errDotText: { display: 'none' },
+  errText: { fontFamily: fonts.serifItalic, fontSize: 14, color: colors.claret, flex: 1 },
+  unlockBtn: { marginTop: space.xl, backgroundColor: colors.ink, borderRadius: 2, paddingVertical: space.l, alignItems: 'center' },
+  unlockBtnDisabled: { opacity: 0.35 },
+  unlockBtnText: { fontFamily: fonts.archivoBold, fontSize: typeScale.label.fontSize, letterSpacing: typeScale.label.letterSpacing, textTransform: 'uppercase', color: colors.paper },
 
-  // add sheet
-  sheetHead: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'baseline',
-    marginBottom: 14,
-  },
-  sheetTitle: {
-    fontFamily: fonts.serifBold,
-    fontSize: 23,
-    color: colors.ink,
-    letterSpacing: -0.2,
-  },
-  sheetClose: {
-    fontFamily: fonts.archivoSemi,
-    fontSize: 13,
-    color: colors.ink60,
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 9,
-    borderWidth: 1,
-    borderColor: border.bold,
-    borderRadius: 11,
-    paddingHorizontal: 13,
-    paddingVertical: 11,
-    marginBottom: 16,
-    backgroundColor: colors.white,
-  },
-  searchGlyph: { color: colors.ink50, fontSize: 16 },
-  searchInput: {
-    flex: 1,
-    fontFamily: fonts.serif,
-    fontSize: 14.5,
-    color: colors.ink,
-    padding: 0,
-  },
-  listLabel: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 10,
-    letterSpacing: 1.2,
-    textTransform: 'uppercase',
-    color: colors.ink60,
-    marginBottom: 6,
-  },
-  noResults: {
-    fontFamily: fonts.serifItalic,
-    fontSize: 14,
-    color: colors.ink50,
-    paddingVertical: 18,
-  },
-  addCustomRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 12,
-    paddingHorizontal: 12,
-    marginTop: 8,
-    borderRadius: 10,
-    borderWidth: 1,
-    borderStyle: 'dashed',
-    borderColor: border.firm,
-    backgroundColor: glass.accentTint,
-  },
-  addCustomHint: {
-    fontFamily: fonts.serifItalic,
-    fontSize: 12,
-    color: colors.ink60,
-    marginTop: 2,
-  },
-  candRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 10,
-    paddingVertical: 11,
-    borderBottomWidth: 1,
-    borderBottomColor: border.light,
-  },
-  candName: {
-    fontFamily: fonts.serifBold,
-    fontSize: 15.5,
-    color: colors.ink,
-    lineHeight: 17,
-  },
-  candMeta: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 3 },
-  candSector: {
-    fontFamily: fonts.archivoSemi,
-    fontSize: 10,
-    letterSpacing: 0.3,
-    textTransform: 'uppercase',
-    color: colors.accent,
-  },
-  candStageBadge: {
-    backgroundColor: colors.ink,
-    paddingHorizontal: 6,
-    paddingVertical: 3,
-    borderRadius: 3,
-  },
-  candStageText: {
-    fontFamily: fonts.mono,
-    fontSize: 8.5,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: colors.paper,
-  },
-  followBtn: {
-    paddingHorizontal: 15,
-    paddingVertical: 7,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: colors.accent,
-  },
-  followBtnOn: { backgroundColor: 'transparent' },
-  followBtnOff: { backgroundColor: colors.accent },
-  followText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 11,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
+  sheetHead: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: space.m },
+  sheetTitle: { fontFamily: fonts.serifBold, fontSize: 24, lineHeight: 29, color: colors.ink, letterSpacing: -0.2, flex: 1 },
+  sheetClose: { fontFamily: fonts.serif, fontSize: 15, color: colors.ink60 },
+  searchBox: { flexDirection: 'row', alignItems: 'center', gap: space.s, borderBottomWidth: rule.thin, borderBottomColor: rule.ink, marginBottom: space.l },
+  searchGlyph: { fontFamily: fonts.serif, fontSize: 18, color: colors.ink50 },
+  searchInput: { flex: 1, paddingVertical: space.s + 2, fontFamily: fonts.serifItalic, fontSize: 17, color: colors.ink },
+  listLabel: { fontFamily: fonts.archivoBold, fontSize: typeScale.label.fontSize, letterSpacing: typeScale.label.letterSpacing, textTransform: 'uppercase', color: colors.ink60, marginBottom: space.xs },
+  noResults: { fontFamily: fonts.serifItalic, fontSize: 15, color: colors.ink60, paddingVertical: space.m },
+  addCustomRow: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, borderTopWidth: rule.hairWidth, borderTopColor: rule.hair },
+  addCustomHint: { fontFamily: fonts.serifItalic, fontSize: 13.5, color: colors.ink60, marginTop: space.xxs },
+  candRow: { flexDirection: 'row', alignItems: 'center', gap: space.m, paddingVertical: space.m, borderTopWidth: rule.hairWidth, borderTopColor: rule.hair },
+  candName: { fontFamily: fonts.serifSemi, fontSize: 17, color: colors.ink },
+  candMeta: { flexDirection: 'row', alignItems: 'baseline', gap: space.s, marginTop: space.xxs },
+  candSector: { fontFamily: fonts.serif, fontSize: 13.5, color: colors.ink60 },
+  candStageBadge: {},
+  candStageText: { fontFamily: fonts.serifItalic, fontSize: 13.5, color: colors.ink60 },
+  aiBadge: {},
+  followBtn: { paddingVertical: space.s, paddingHorizontal: space.xs, minWidth: 64, alignItems: 'flex-end' },
+  followBtnOn: {},
+  followBtnOff: {},
+  followText: { fontFamily: fonts.archivoBold, fontSize: typeScale.label.fontSize, letterSpacing: typeScale.label.letterSpacing, textTransform: 'uppercase' },
 });

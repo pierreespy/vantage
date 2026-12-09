@@ -10,6 +10,7 @@
  * the opt-in rate: an iOS permission refusal is near-permanent.
  */
 import { useSettings } from '@/state/settings';
+import { noticeStyles } from './Editorial';
 import React from 'react';
 import { Modal, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -73,66 +74,4 @@ export function NotifPrimerModal() {
   );
 }
 
-const styles = StyleSheet.create({
-  scrim: {
-    flex: 1,
-    backgroundColor: glass.scrim,
-    justifyContent: 'flex-end',
-    alignItems: 'center',
-    paddingHorizontal: 20,
-  },
-  card: {
-    width: '100%',
-    maxWidth: layout.maxSheetWidth,
-    backgroundColor: colors.paper,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: border.firm,
-    padding: 22,
-  },
-  eyebrow: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: colors.accent,
-    marginBottom: 8,
-  },
-  title: {
-    fontFamily: fonts.serifBold,
-    fontSize: 22,
-    color: colors.ink,
-    letterSpacing: -0.2,
-    marginBottom: 12,
-  },
-  body: {
-    fontFamily: fonts.serif,
-    fontSize: 14.5,
-    lineHeight: 21,
-    color: colors.ink80,
-    marginBottom: 12,
-  },
-  em: { fontFamily: fonts.serifBold, color: colors.ink },
-  actions: {
-    flexDirection: 'row',
-    justifyContent: 'flex-end',
-    gap: 10,
-    marginTop: 6,
-  },
-  btn: {
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-    borderRadius: 100,
-    borderWidth: 1,
-  },
-  btnGhost: { borderColor: border.firm, backgroundColor: 'transparent' },
-  btnSolid: { borderColor: colors.accent, backgroundColor: colors.accent },
-  btnText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 12,
-    letterSpacing: 0.4,
-    textTransform: 'uppercase',
-  },
-  btnGhostText: { color: colors.ink60 },
-  btnSolidText: { color: colors.paper },
-});
+const styles = noticeStyles;

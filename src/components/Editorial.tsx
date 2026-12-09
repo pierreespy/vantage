@@ -152,3 +152,41 @@ const styles = StyleSheet.create({
   },
   star: { fontSize: 12, lineHeight: 14 },
 });
+
+/** Styles partagés des avis en bas d'écran (consentement favoris, rappel du matin) :
+ *  une feuille posée sur le bord, filet épais en tête, action principale en aplat encre
+ *  à angles vifs, action secondaire en simple lien. */
+export const noticeStyles = StyleSheet.create({
+  scrim: { flex: 1, backgroundColor: 'rgba(24,22,20,0.42)', justifyContent: 'flex-end', alignItems: 'center' },
+  card: {
+    width: '100%',
+    maxWidth: 560,
+    backgroundColor: colors.paper,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    paddingHorizontal: space.xxl,
+    paddingTop: space.xxl,
+    paddingBottom: space.section,
+  },
+  eyebrow: {
+    fontFamily: fonts.archivoBold,
+    fontSize: typeScale.label.fontSize,
+    letterSpacing: typeScale.label.letterSpacing,
+    textTransform: 'uppercase',
+    color: colors.accent,
+    paddingTop: space.m,
+    borderTopWidth: rule.heavy,
+    borderTopColor: rule.ink,
+    marginBottom: space.s,
+  },
+  title: { fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 31, color: colors.ink, letterSpacing: -0.3, marginBottom: space.m },
+  body: { fontFamily: fonts.serif, ...typeScale.body, color: colors.ink80, marginBottom: space.m },
+  em: { fontFamily: fonts.serifBold, color: colors.ink },
+  actions: { flexDirection: 'row', justifyContent: 'flex-end', alignItems: 'center', gap: space.xxl, marginTop: space.s },
+  btn: { paddingVertical: space.m, paddingHorizontal: space.xl, borderRadius: 2 },
+  btnGhost: { paddingHorizontal: 0 },
+  btnSolid: { backgroundColor: colors.ink },
+  btnText: { fontFamily: fonts.serifSemi, fontSize: 16 },
+  btnGhostText: { color: colors.ink60 },
+  btnSolidText: { color: colors.paper },
+});

@@ -14,11 +14,11 @@ dans l'esprit éditorial FT/Bloomberg (papier ivoire, encre, accent pétrole,
 - `expo-web-browser` (liens d'articles → Safari)
 - `@react-native-async-storage/async-storage` (favoris + cache de l'édition)
 - `react-native-svg` (icônes d'onglets), `expo-blur` (barre d'onglets givrée)
-- Polices : Source Serif 4 · Archivo · IBM Plex Mono (`@expo-google-fonts/*`)
+- Police : Source Serif 4 seule (`@expo-google-fonts/source-serif-4`), des titres aux libellés
 
 ## Les onglets
 
-Trois onglets natifs, dans une **barre flottante en pilule** (traitement « 1c » des
+Trois onglets natifs, dans une **barre d'onglets plate** (traitement « 1c » des
 maquettes), onglet actif surligné en pétrole. Les onglets de la phase 2 s'ajouteront ici
 sans effort.
 
@@ -92,8 +92,8 @@ src/
     sampleEdition.ts        Édition d'exemple intégrée (fallback)
     EditionProvider.tsx     Récupère / met en cache / diffuse l'édition
   components/
-    FloatingTabBar.tsx     Barre d'onglets pilule givrée
-    TabIcon.tsx            Icônes SVG (Journal / Favoris / Mot du jour)
+    FloatingTabBar.tsx     Barre d'onglets plate (mots, filet pétrole actif)
+    Editorial.tsx          Filets, intertitres, métadonnées, ligne d'actions
     Ticker.tsx             Bandeau défilant (marquee)
   state/
     favorites.tsx          Contexte favoris (persisté via AsyncStorage)

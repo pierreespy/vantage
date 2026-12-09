@@ -11,8 +11,9 @@ import { useSettings } from '@/state/settings';
 import { useSheetDrag } from '@/lib/useSheetDrag';
 import { hapticLight, hapticTap } from '@/lib/haptics';
 import { PressableScale } from './PressableScale';
+import { DoubleRule, SectionRule } from './Editorial';
 import type { FitItem, StartupProfile } from '@/content/profileTypes';
-import { colors, border, glass, layout } from '@/theme';
+import { colors, border, glass, layout, rule, space, type as typeScale } from '@/theme';
 import { fonts } from '@/fonts';
 
 /** Bouton « i » posé à côté de l'étoile des favoris. */
@@ -73,34 +74,33 @@ function FitList({ title, hint, items, empty }: { title: string; hint?: string; 
   const { t } = useSettings();
   return (
     <View style={styles.fitBlock}>
-      <Text style={styles.label}>{title}</Text>
+      <Text style={styles.fitSub}>{title}</Text>
       {hint ? <Text style={styles.fitHint}>{hint}</Text> : null}
       {items.length === 0 ? (
         <Text style={[styles.fitWhy, styles.unknown]}>{empty}</Text>
       ) : (
-        items.map((f) => (
-          <View key={f.fund} style={styles.fitRow}>
-            <View style={styles.fitLine}>
-              <Text style={styles.fitFund} numberOfLines={2}>
-                {f.fund}
-                {f.vehicle ? <Text style={styles.fitVehicle}>{` · ${f.vehicle}`}</Text> : null}
-              </Text>
-              <Text style={styles.fitScore}>{f.score} %</Text>
-            </View>
-            {f.invested ? (
-              <View style={styles.investedBadge}>
-                <Text style={styles.investedText}>{t.profile.fitInvested}</Text>
+        items.map((f, i) => (
+          <View key={f.fund} style={[styles.fitRow, i > 0 && styles.fitRowRuled]}>
+            <Text style={styles.fitRank}>{i + 1}</Text>
+            <View style={{ flex: 1 }}>
+              <View style={styles.fitLine}>
+                <Text style={styles.fitFund} numberOfLines={2}>
+                  {f.fund}
+                  {f.vehicle ? <Text style={styles.fitVehicle}>{` · ${f.vehicle}`}</Text> : null}
+                </Text>
+                <Text style={styles.fitScore}>{f.score}</Text>
               </View>
-            ) : null}
-            <View style={styles.fitBarTrack}>
-              <View style={[styles.fitBarFill, { width: `${f.score}%` }]} />
+              <View style={styles.fitBarTrack}>
+                <View style={[styles.fitBarFill, { width: `${f.score}%` }]} />
+              </View>
+              {f.invested ? <Text style={styles.investedText}>{t.profile.fitInvested}</Text> : null}
+              {f.why ? <Text style={styles.fitWhy}>{f.why}</Text> : null}
+              {f.competitors.length > 0 ? (
+                <Text style={[styles.fitWhy, { color: colors.claret, fontFamily: fonts.serif }]}>
+                  {t.profile.fitCompetitors(f.competitors.join(', '))}
+                </Text>
+              ) : null}
             </View>
-            {f.why ? <Text style={styles.fitWhy}>{f.why}</Text> : null}
-            {f.competitors.length > 0 ? (
-              <Text style={[styles.fitWhy, { color: colors.claret }]}>
-                {t.profile.fitCompetitors(f.competitors.join(', '))}
-              </Text>
-            ) : null}
           </View>
         ))
       )}
@@ -149,23 +149,27 @@ export function StartupProfileSheet({ profile, onClose }: { profile: StartupProf
             <View style={styles.grabber} />
           </View>
           <View style={styles.head}>
-            <View style={{ flex: 1 }}>
-              <Text style={styles.kicker}>{t.profile.kicker}</Text>
-              <Text style={styles.name}>{shown?.name}</Text>
-            </View>
-            <PressableScale onPress={close} haptic={false} accessibilityRole="button">
+            <Text style={styles.kicker}>{t.profile.kicker}</Text>
+            <PressableScale onPress={close} haptic={false} accessibilityRole="button" hitSlop={10}>
               <Text style={styles.close}>{t.common.close}</Text>
             </PressableScale>
           </View>
+          <Text style={styles.name}>{shown?.name}</Text>
+          {shown && (shown.sector || shown.country) ? (
+            <Text style={styles.sub}>{[shown.sector, shown.country].filter(Boolean).join(' · ')}</Text>
+          ) : null}
+          <DoubleRule style={styles.double} />
           <ScrollView style={{ maxHeight: 560 }} showsVerticalScrollIndicator={false}>
           {rows.map(([label, value], i) => (
-            <View key={label} style={[styles.row, i > 0 && styles.rowDivided]}>
-              <Text style={styles.label}>{label}</Text>
+            <View key={label} style={styles.row}>
+              <Text style={styles.label} numberOfLines={1}>{label}</Text>
+              <View style={styles.leader} />
               <Text style={[styles.value, !value && styles.unknown]}>{value ?? t.profile.unknown}</Text>
             </View>
           ))}
-          <View style={[styles.row, styles.rowDivided, { alignItems: 'center' }]}>
+          <View style={styles.row}>
             <Text style={styles.label}>{t.profile.linkedin}</Text>
+            <View style={styles.leader} />
             {shown?.linkedin ? (
               <PressableScale
                 onPress={() => {
@@ -174,17 +178,15 @@ export function StartupProfileSheet({ profile, onClose }: { profile: StartupProf
                 activeScale={0.92}
                 accessibilityRole="link"
                 accessibilityLabel={t.profile.openLinkedinLabel(shown.name)}
-                style={styles.liPill}
+                hitSlop={8}
               >
-                <Text style={styles.liText}>in  {t.profile.openLinkedin}</Text>
+                <Text style={styles.liText}>{t.profile.openLinkedin} ↗</Text>
               </PressableScale>
             ) : (
               <Text style={[styles.value, styles.unknown]}>{t.profile.unknown}</Text>
             )}
           </View>
-          <View style={styles.fitHead}>
-            <Text style={styles.fitTitle}>{t.profile.fitTitle}</Text>
-          </View>
+          <SectionRule label={t.profile.fitTitle} style={styles.fitHead} />
           {shown?.fit ? (
             <>
               <FitList title={t.profile.fitToday} items={shown.fit.today} empty={t.profile.fitNone} />
@@ -212,77 +214,59 @@ const styles = StyleSheet.create({
     width: '100%',
     maxWidth: layout.maxSheetWidth,
     backgroundColor: colors.paper,
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: 24,
-    paddingBottom: 40,
+    borderTopLeftRadius: 12,
+    borderTopRightRadius: 12,
+    paddingHorizontal: space.xxl,
+    paddingBottom: space.section,
   },
-  grabZone: { alignSelf: 'stretch', alignItems: 'center', paddingTop: 14, paddingBottom: 18 },
-  grabber: { width: 38, height: 5, borderRadius: 3, backgroundColor: border.firm },
-  head: { flexDirection: 'row', alignItems: 'flex-start', marginBottom: 14 },
+  grabZone: { alignSelf: 'stretch', alignItems: 'center', paddingTop: space.m, paddingBottom: space.l },
+  grabber: { width: 36, height: 4, borderRadius: 2, backgroundColor: border.firm },
+  head: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between' },
   kicker: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
+    fontFamily: fonts.archivoBold,
+    fontSize: typeScale.label.fontSize,
+    letterSpacing: typeScale.label.letterSpacing,
     textTransform: 'uppercase',
     color: colors.accent,
-    marginBottom: 4,
   },
-  name: { fontFamily: fonts.serifBold, fontSize: 24, color: colors.ink, letterSpacing: -0.2 },
-  close: { fontFamily: fonts.archivoSemi, fontSize: 13, color: colors.ink60, paddingTop: 4 },
-  row: { flexDirection: 'row', justifyContent: 'space-between', gap: 16, paddingVertical: 11 },
-  rowDivided: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: border.divider },
+  name: { fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 38, color: colors.ink, letterSpacing: -0.4, marginTop: space.s },
+  sub: { fontFamily: fonts.serifItalic, fontSize: 16, color: colors.ink60, marginTop: space.xxs },
+  double: { marginTop: space.l, marginBottom: space.s },
+  close: { fontFamily: fonts.serif, fontSize: 15, color: colors.ink60 },
+  row: { flexDirection: 'row', alignItems: 'baseline', paddingVertical: space.s },
+  leader: {
+    flex: 1,
+    minWidth: space.l,
+    marginHorizontal: space.s,
+    borderBottomWidth: 1,
+    borderStyle: 'dotted',
+    borderColor: rule.dotted,
+    transform: [{ translateY: -3 }],
+  },
   label: {
-    fontFamily: fonts.mono,
-    fontSize: 11,
-    letterSpacing: 0.8,
+    fontFamily: fonts.archivoSemi,
+    fontSize: typeScale.meta.fontSize,
+    letterSpacing: typeScale.meta.letterSpacing + 0.4,
     textTransform: 'uppercase',
     color: colors.ink60,
-    paddingTop: 2,
   },
-  value: { flex: 1, textAlign: 'right', fontFamily: fonts.serif, fontSize: 15, color: colors.ink },
+  value: { flexShrink: 1, textAlign: 'right', fontFamily: fonts.serif, fontSize: 16, color: colors.ink, fontVariant: ['lining-nums'] },
   unknown: { fontFamily: fonts.serifItalic, color: colors.ink50 },
-  liPill: {
-    borderWidth: 1,
-    borderColor: border.accentStrong,
-    backgroundColor: glass.accentFill,
-    borderRadius: 100,
-    paddingHorizontal: 14,
-    paddingVertical: 6,
-  },
-  liText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
-    textTransform: 'uppercase',
-    color: colors.accent,
-  },
-  fitHead: { borderTopWidth: 2, borderTopColor: colors.ink, marginTop: 10, paddingTop: 12, marginBottom: 4 },
-  fitTitle: { fontFamily: fonts.serifBold, fontSize: 18, color: colors.ink },
-  fitBlock: { paddingTop: 10 },
-  fitHint: { fontFamily: fonts.serifItalic, fontSize: 12, color: colors.ink50, marginTop: 2 },
-  fitRow: { paddingVertical: 8 },
-  fitLine: { flexDirection: 'row', alignItems: 'baseline', gap: 12 },
-  fitFund: { flex: 1, fontFamily: fonts.serifBold, fontSize: 15, color: colors.ink },
+  liText: { fontFamily: fonts.serifSemi, fontSize: 16, color: colors.accent },
+  fitHead: { marginTop: space.xxl, marginBottom: space.xs },
+  fitBlock: { paddingTop: space.l },
+  fitSub: { fontFamily: fonts.serifBold, fontSize: 18, color: colors.ink },
+  fitHint: { fontFamily: fonts.serifItalic, fontSize: 14, color: colors.ink50, marginTop: space.xxs },
+  fitRow: { flexDirection: 'row', gap: space.m, paddingVertical: space.m },
+  fitRowRuled: { borderTopWidth: rule.hairWidth, borderTopColor: rule.hair },
+  fitRank: { width: 16, paddingTop: 2, fontFamily: fonts.serif, fontSize: 14, lineHeight: 21, color: colors.ink40, fontVariant: ['tabular-nums'] },
+  fitLine: { flexDirection: 'row', alignItems: 'baseline', gap: space.m },
+  fitFund: { flex: 1, fontFamily: fonts.serifSemi, fontSize: 17, lineHeight: 21, color: colors.ink },
   fitVehicle: { fontFamily: fonts.serif, color: colors.ink60 },
-  investedBadge: {
-    alignSelf: 'flex-start',
-    backgroundColor: colors.ink,
-    borderRadius: 4,
-    paddingHorizontal: 6,
-    paddingVertical: 2,
-    marginTop: 4,
-  },
-  investedText: {
-    fontFamily: fonts.mono,
-    fontSize: 9,
-    letterSpacing: 0.8,
-    textTransform: 'uppercase',
-    color: colors.paper,
-  },
-  fitScore: { fontFamily: fonts.mono, fontSize: 13, color: colors.accent },
-  fitBarTrack: { height: 3, backgroundColor: border.light, borderRadius: 2, marginTop: 6 },
-  fitBarFill: { height: 3, backgroundColor: colors.accent, borderRadius: 2 },
-  fitWhy: { fontFamily: fonts.serif, fontSize: 13, color: colors.ink70, marginTop: 5, lineHeight: 18 },
-  updated: { fontFamily: fonts.serifItalic, fontSize: 12, color: colors.ink50, marginTop: 14 },
+  investedText: { fontFamily: fonts.serifItalic, fontSize: 14, color: colors.ink, marginTop: space.xs + 2 },
+  fitScore: { fontFamily: fonts.serifBold, fontSize: 20, color: colors.accent, fontVariant: ['tabular-nums', 'lining-nums'] },
+  fitBarTrack: { height: 1, backgroundColor: rule.hair, marginTop: space.s },
+  fitBarFill: { height: 2, marginTop: -0.5, backgroundColor: colors.accent },
+  fitWhy: { fontFamily: fonts.serifItalic, fontSize: 14, color: colors.ink70, marginTop: space.s, lineHeight: 20 },
+  updated: { fontFamily: fonts.serifItalic, fontSize: 13, color: colors.ink50, marginTop: space.l },
 });

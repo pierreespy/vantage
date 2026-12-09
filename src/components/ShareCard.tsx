@@ -2,7 +2,7 @@
  * ShareCard — the 1080×1080 image shared to LinkedIn / Messages / etc.
  *
  * Pixel-faithful reproduction of the Claude Design handoff "Vantage Share Cards":
- * paper frame, "Vantage Chronicle" masthead + App Store badge, a 2px rule, the
+ * paper ground (no frame), "Vantage Chronicle" masthead + App Store badge, a double rule, the
  * content (Deal / Brève / Mot du jour) centered vertically, then a rubric+date footer.
  * Rendered off-screen at full 1080px and captured to a PNG (see src/lib/useShareCard.tsx).
  *
@@ -144,6 +144,7 @@ export function ShareCard({ data }: { data: ShareCardData }) {
         <AppStoreBadge />
       </View>
       <View style={styles.headerRule} />
+      <View style={styles.headerRuleThin} />
 
       {/* CONTENU — ancré en haut à gauche ; seul le corps rétrécit si l'article est long */}
       <View style={styles.content}>
@@ -193,9 +194,6 @@ const styles = StyleSheet.create({
     width: CARD_SIZE,
     height: CARD_SIZE,
     backgroundColor: colors.paper,
-    borderWidth: 2,
-    borderColor: colors.ink,
-    borderRadius: 8,
     padding: 84,
     flexDirection: 'column',
   },
@@ -215,13 +213,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 14,
     backgroundColor: colors.ink,
-    borderRadius: 12,
+    borderRadius: 6,
     paddingVertical: 10,
     paddingHorizontal: 18,
   },
   badgeSmall: { fontFamily: fonts.archivo, fontSize: 14, color: colors.paper, lineHeight: 16 },
   badgeBig: { fontFamily: fonts.archivoSemi, fontSize: 25, color: colors.paper, lineHeight: 27 },
-  headerRule: { height: 2, backgroundColor: colors.ink, marginTop: 30 },
+  headerRule: { height: 8, backgroundColor: colors.ink, marginTop: 30 },
+  headerRuleThin: { height: 3, backgroundColor: colors.ink, marginTop: 5 },
 
   // content — anchored to the top so a dense card only ever clips at the bottom, never
   // into the masthead; the body font (fitBody) keeps it fitting.
@@ -249,7 +248,9 @@ const styles = StyleSheet.create({
     marginBottom: 30,
   },
   amount: {
-    fontFamily: fonts.monoSemi,
+    fontFamily: fonts.serifBold,
+    fontVariant: ['lining-nums'],
+    letterSpacing: -2,
     // sized dynamically (amountFont) to match the company name; these are the max defaults
     fontSize: 104,
     lineHeight: 104,
@@ -284,7 +285,7 @@ const styles = StyleSheet.create({
   def: { fontFamily: fonts.serif, fontSize: 42, lineHeight: 59, color: colors.ink90 },
 
   // footer (ours)
-  footerRule: { height: 1, backgroundColor: border.starIdle, marginBottom: 26 },
+  footerRule: { height: 2, backgroundColor: colors.ink, marginBottom: 26 },
   footer: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   footRubric: {
     fontFamily: fonts.monoSemi,

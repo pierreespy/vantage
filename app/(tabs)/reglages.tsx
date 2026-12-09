@@ -15,7 +15,8 @@ import { LANGUAGES } from '@/i18n/strings';
 import { PressableScale } from '@/components/PressableScale';
 import { ThemeSwitch } from '@/components/ThemeSwitch';
 import { hapticTap, hapticWarning } from '@/lib/haptics';
-import { colors, border, glass } from '@/theme';
+import { colors, border, layout, space, type as typeScale } from '@/theme';
+import { DoubleRule, SectionRule } from '@/components/Editorial';
 import { fonts } from '@/fonts';
 
 export default function ReglagesScreen() {
@@ -37,6 +38,7 @@ export default function ReglagesScreen() {
     <View style={styles.root}>
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <Text style={styles.h1}>{s.title}</Text>
+        <DoubleRule style={{ marginTop: space.m }} />
       </View>
 
       <ScrollView contentContainerStyle={styles.scroll} showsVerticalScrollIndicator={false}>
@@ -56,11 +58,12 @@ export default function ReglagesScreen() {
                     hapticTap();
                     setLanguage(code);
                   }}
-                  style={[styles.segmentItem, active && styles.segmentItemActive]}
+                  style={styles.segmentItem}
                   accessibilityRole="button"
                   accessibilityState={{ selected: active }}
                 >
                   <Text style={[styles.segmentText, active && styles.segmentTextActive]}>{label}</Text>
+                  <View style={[styles.segmentMark, active && styles.segmentMarkActive]} />
                 </PressableScale>
               );
             })}
@@ -106,8 +109,8 @@ export default function ReglagesScreen() {
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
   return (
     <View style={styles.section}>
-      <Text style={styles.kicker}>{title}</Text>
-      <View style={styles.card}>{children}</View>
+      <SectionRule label={title} style={styles.sectionHead} />
+      <View style={styles.body}>{children}</View>
       {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
@@ -137,6 +140,8 @@ function ToggleRow({
           onChange(v);
         }}
         trackColor={{ true: colors.accent, false: border.firm }}
+        thumbColor={colors.paper}
+        ios_backgroundColor={border.firm}
         accessibilityLabel={label}
       />
     </View>
@@ -145,54 +150,34 @@ function ToggleRow({
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
-  header: { paddingHorizontal: 20, paddingBottom: 12 },
-  h1: { fontFamily: fonts.serifBold, fontSize: 30, color: colors.ink, letterSpacing: -0.15 },
-  scroll: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 132 },
+  header: { paddingHorizontal: space.page, width: '100%', maxWidth: layout.readingWidth + 2 * space.page, alignSelf: 'center' },
+  h1: { fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 40, color: colors.ink, letterSpacing: -0.3 },
+  scroll: { paddingHorizontal: space.page, paddingBottom: 132, width: '100%', maxWidth: layout.readingWidth + 2 * space.page, alignSelf: 'center' },
 
-  section: { marginBottom: 22 },
-  kicker: {
-    fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
-    textTransform: 'uppercase',
-    color: colors.claret,
-    marginBottom: 8,
-  },
-  card: {
-    borderWidth: 1,
-    borderColor: border.light,
-    backgroundColor: glass.cardFill,
-    borderRadius: 14,
-    padding: 14,
-    gap: 14,
-  },
-  hint: { fontFamily: fonts.serifItalic, fontSize: 13, color: colors.ink60, marginTop: 6 },
+  section: { marginTop: space.xxl },
+  sectionHead: { marginBottom: space.m },
+  body: { gap: space.l },
+  hint: { fontFamily: fonts.serifItalic, fontSize: 14, lineHeight: 20, color: colors.ink60, marginTop: space.s },
 
-  row: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  rowLabel: { fontFamily: fonts.serifSemi, fontSize: 16, color: colors.ink },
-  rowHint: { fontFamily: fonts.serif, fontSize: 13, color: colors.ink60, marginTop: 2 },
-  mono: { marginLeft: 'auto', fontFamily: fonts.mono, fontSize: 13, color: colors.ink60 },
+  row: { flexDirection: 'row', alignItems: 'center', gap: space.l },
+  rowLabel: { fontFamily: fonts.serifSemi, fontSize: 18, lineHeight: 23, color: colors.ink },
+  rowHint: { fontFamily: fonts.serif, fontSize: 14, lineHeight: 20, color: colors.ink60, marginTop: space.xxs },
+  mono: { marginLeft: 'auto', fontFamily: fonts.serif, fontSize: 16, color: colors.ink60, fontVariant: ['tabular-nums', 'lining-nums'] },
 
-  segment: { flexDirection: 'row', gap: 8 },
-  segmentItem: {
-    flex: 1,
-    alignItems: 'center',
-    paddingVertical: 9,
-    borderRadius: 100,
-    borderWidth: 1,
-    borderColor: border.accentStrong,
-    backgroundColor: glass.accentFillFaint,
-  },
-  segmentItemActive: { backgroundColor: colors.accent, borderColor: colors.accent },
+  // langue : mêmes rubriques soulignées que le sélecteur de thème
+  segment: { flexDirection: 'row', gap: space.xxl },
+  segmentItem: { paddingTop: space.xs, alignItems: 'center' },
   segmentText: {
     fontFamily: fonts.archivoBold,
-    fontSize: 12,
-    letterSpacing: 0.6,
+    fontSize: typeScale.label.fontSize,
+    letterSpacing: typeScale.label.letterSpacing,
     textTransform: 'uppercase',
-    color: colors.accent,
+    color: colors.ink50,
   },
-  segmentTextActive: { color: colors.paper },
+  segmentTextActive: { color: colors.ink },
+  segmentMark: { height: 1.5, alignSelf: 'stretch', marginTop: space.xs + 1 },
+  segmentMarkActive: { backgroundColor: colors.accent },
 
-  dangerBtn: { paddingVertical: 4 },
-  dangerText: { fontFamily: fonts.archivoBold, fontSize: 12, letterSpacing: 0.6, textTransform: 'uppercase', color: colors.claret },
+  dangerBtn: { paddingVertical: space.xs, alignSelf: 'flex-start' },
+  dangerText: { fontFamily: fonts.serifSemi, fontSize: 16, color: colors.claret, textDecorationLine: 'underline' },
 });

@@ -19,7 +19,8 @@ import { ShareButton } from '@/components/ShareButton';
 import { PressableScale } from '@/components/PressableScale';
 import { useShareCard } from '@/lib/useShareCard';
 import { wordCardData } from '@/lib/shareData';
-import { colors, border, glass } from '@/theme';
+import { colors, layout, space, type as typeScale } from '@/theme';
+import { DoubleRule } from '@/components/Editorial';
 import { fonts } from '@/fonts';
 
 export default function MotDuJourScreen() {
@@ -35,25 +36,24 @@ export default function MotDuJourScreen() {
       {/* HEADER */}
       <View style={[styles.header, { paddingTop: insets.top + 16 }]}>
         <View style={styles.headerRow}>
-          <View style={{ flex: 1 }}>
-            <Text style={styles.date}>{edition.dateLong}</Text>
-            <Text style={styles.h1}>{t.word.title}</Text>
-          </View>
+          <Text style={[styles.date, { flex: 1 }]}>{edition.dateLong}</Text>
           <ShareButton
             onPress={() => shareCard(wordCardData(word, edition.dateLong, t))}
             disabled={sharing}
+            textStyle={styles.action}
           />
           <PressableScale
             onPress={() => setGlossaryOpen(true)}
-            style={styles.glossaryBtn}
             activeScale={0.93}
             accessibilityRole="button"
             accessibilityLabel={t.word.openGlossary}
             hitSlop={8}
           >
-            <Text style={styles.glossaryBtnText}>{t.word.glossary}</Text>
+            <Text style={[styles.action, { color: colors.accent }]}>{t.word.glossary}</Text>
           </PressableScale>
         </View>
+        <Text style={styles.h1}>{t.word.title}</Text>
+        <DoubleRule style={{ marginTop: space.m }} />
       </View>
 
       <ScrollView
@@ -71,35 +71,23 @@ export default function MotDuJourScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: colors.paper },
-
-  header: { paddingHorizontal: 20, paddingBottom: 12 },
-  headerRow: { flexDirection: 'row', alignItems: 'flex-end', gap: 12 },
+  header: { paddingHorizontal: space.page, width: '100%', maxWidth: layout.readingWidth + 2 * space.page, alignSelf: 'center' },
+  headerRow: { flexDirection: 'row', alignItems: 'baseline', gap: space.l },
   date: {
     fontFamily: fonts.mono,
-    fontSize: 10,
-    letterSpacing: 1.4,
+    fontSize: typeScale.meta.fontSize,
+    letterSpacing: typeScale.meta.letterSpacing,
     textTransform: 'uppercase',
     color: colors.ink60,
-    marginBottom: 3,
+    marginBottom: space.xxs,
   },
-  h1: { fontFamily: fonts.serifBold, fontSize: 30, color: colors.ink, letterSpacing: -0.15 },
-
-  glossaryBtn: {
-    borderWidth: 1,
-    borderColor: border.accentStrong,
-    backgroundColor: glass.accentFill,
-    borderRadius: 100,
-    paddingHorizontal: 14,
-    paddingVertical: 7,
-    marginBottom: 2,
-  },
-  glossaryBtnText: {
-    fontFamily: fonts.archivoBold,
-    fontSize: 11,
-    letterSpacing: 0.6,
+  h1: { fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 40, color: colors.ink, letterSpacing: -0.3 },
+  action: {
+    fontFamily: fonts.archivoSemi,
+    fontSize: typeScale.meta.fontSize,
+    letterSpacing: typeScale.meta.letterSpacing + 0.4,
     textTransform: 'uppercase',
-    color: colors.accent,
+    color: colors.ink60,
   },
-
-  scroll: { paddingHorizontal: 20, paddingTop: 4, paddingBottom: 132 },
+  scroll: { paddingHorizontal: space.page, paddingTop: space.xxl, paddingBottom: 132, width: '100%', maxWidth: layout.readingWidth + 2 * space.page, alignSelf: 'center' },
 });
